@@ -1,6 +1,6 @@
 # 场景唯一碰撞层
 
-Vibe-Campus 的生产端负责发布碰撞资产；OmegaPlayground 只消费，不按策略改写几何。
+Vibe-Campus 的生产端负责发布碰撞资产；Ω-Playground 只消费，不按策略改写几何。
 
 ## 交付契约
 

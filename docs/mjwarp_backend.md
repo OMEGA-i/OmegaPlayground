@@ -3,7 +3,7 @@
 The L20 workbench uses MJWarp for both active workflows. SONIC uses
 `MJWarpWorld`; SuperMimic retains its release-owned MJWarp runtime. Physics runs
 on CUDA only. The native world integrates four 5 ms substeps in one CUDA graph
-per 50 Hz Tracker tick. Player and Joystick scheduling remain unchanged.
+per 50 Hz Tracker tick. Player and Ω-Steer scheduling remain unchanged.
 
 Named policy joints select the released PD gains, torque limits and targets;
 body outputs use package order, XYZW quaternions and world-frame link-origin
@@ -22,7 +22,7 @@ logging, warning summaries and browser telemetry still read small host snapshots
 
 ## Prepared assets and startup
 
-Run from the OmegaPlayground checkout. The validated environment is
+Run from the Ω-Playground checkout. The validated environment is
 `../venvs/pg-mjwarp-clean-001/bin/python`: Python 3.12, torch 2.14.1,
 mujoco/mujoco-warp 3.12.0, warp-lang 1.17.0, onnx 1.23.0rc1,
 onnxruntime-gpu 1.30.0 and wsproto (WebSocket transport). It also contains the existing USD/image/video dependencies.

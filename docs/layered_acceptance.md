@@ -14,9 +14,9 @@ yet established native/native repeatability in this harness.
 | Gate | Scope | Required evidence |
 |---|---|---|
 | 1 Tracker integration | Native SMK analytic `type="plane"`, fixed motion | Reference, initial state, history, actions, PD targets, physical states, exact loaded code/asset/checkpoint identity |
-| 2 Joystick independently | Reference generation and interface, no Tracker | Commands, input histories, complete chunks, reproducibility, kinematics, anchoring and command-response measurements |
-| 3 Plane closed loop | Joystick + Tracker | Requires gates 1 and 2; starts/stops, speed changes, turns, replanning, seeds/initial headings |
-| 4 Scene contact controls | Replace support only, then add geometry | Fixed motion first, then Joystick; identical initial conditions; hash-pinned collision representation |
+| 2 Ω-Steer independently | Reference generation and interface, no Tracker | Commands, input histories, complete chunks, reproducibility, kinematics, anchoring and command-response measurements |
+| 3 Plane closed loop | Ω-Steer + Tracker | Requires gates 1 and 2; starts/stops, speed changes, turns, replanning, seeds/initial headings |
+| 4 Scene contact controls | Replace support only, then add geometry | Fixed motion first, then Ω-Steer; identical initial conditions; hash-pinned collision representation |
 | 5 Full navigation | Campus/Obstacle and paths | Goal, clearance, contact and valid episode ratio; requires gates 1–4 |
 
 Gates 1 and 2 run independently. The result matrix blocks downstream acceptance
@@ -33,7 +33,7 @@ From the Playground checkout on a GPU host, with the released shared assets:
 
 ```bash
 CUDA_VISIBLE_DEVICES=1 PYTHONPATH=src \
-  ../SuperMimicKit/.venv/bin/python tools/acceptance/run.py \
+  ../OmegaTracker/.venv/bin/python tools/acceptance/run.py \
   --output $OMEGA_SHARED_ROOT/playground/results/acceptance-RUN \
   --stages tracker joystick
 
@@ -79,7 +79,7 @@ light to a separate model and replays the saved physical body transforms.
 
 ## Gate 2 methodology and limits
 
-`joystick_reference.py` loads pinned Joystick and codec releases via the production
+`joystick_reference.py` loads pinned Ω-Steer and codec releases via the production
 client. It covers three seeds, two initial motion windows, and successive stand,
 walk, speed change, stop, left/right/reverse and stop commands. Every initial
 history is explicitly labelled offline motion; later histories are synthesized
@@ -98,4 +98,4 @@ acceptance margin. Reference projection clamping and reconstruction error are
 reported so clipped joint limits cannot conceal generator problems.
 
 Until response/slip/acceleration limits, real-rollout history tests and reference
-visual QC are completed, a clean interface test is still not a Joystick pass.
+visual QC are completed, a clean interface test is still not a Ω-Steer pass.

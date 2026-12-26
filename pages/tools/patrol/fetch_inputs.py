@@ -9,7 +9,7 @@ from pathlib import Path
 
 KIT = "85339ce9c081a49e174ff8fc027a506e505dbd87"
 UNITREE = "276801e46c5d433564f24658bac64f254b7d2d4b"
-RELEASE = "https://github.com/OMEGA-i/SuperMimicKit/releases/download/courses-20261107/"
+RELEASE = "https://github.com/OMEGA-i/OmegaTracker/releases/download/courses-20261107/"
 ARCHIVES = {
     "inference-runtime.zip": "da10b4fa0d590a2637ec546aa66da5585f1b36bc48873f065be2b12dd4ea7b22",
     "g1-a_lafan_50k.zip": "2b4887ccd4e05a0677181b14e1e49d54adb702c53bd45278ea7d575186d6b4cc",
@@ -34,7 +34,7 @@ def inputs(root):
     for name,src in [("motion.pt","deploy/pre_train/g1/motion.pt"),("g1_12dof.xml","resources/robots/g1_description/g1_12dof.xml"),("LICENSE","LICENSE")]:
         fetch(unitree+src,root/"unitree"/name)
     for body in ["g1","a3"]:
-        prefix=f"OMEGA-i/SuperMimicKit/{KIT}/assets/robots/{body}/"
+        prefix=f"OMEGA-i/OmegaTracker/{KIT}/assets/robots/{body}/"
         base="https://raw.githubusercontent.com/"+prefix
         dest=root/body
         fetch(base+"provenance.json",dest/"provenance.json")

@@ -15,7 +15,7 @@ Local reports and videos: `artifacts/qc/acceptance-20261108/`.
 
 ## Matrix
 
-| Embodiment | Tracker exact equality | Max difference between two root trajectories | Joystick independent | Plane closed loop | Scene / navigation |
+| Embodiment | Tracker exact equality | Max difference between two root trajectories | Ω-Steer independent | Plane closed loop | Scene / navigation |
 |---|---|---:|---|---|---|
 | G1 | not applicable (nondeterministic) | 0.081604 m | blocked, 48 cases recorded | blocked by gates 1/2 | blocked |
 | A3 | not applicable (nondeterministic) | 0.585978 m | blocked, 48 cases recorded | blocked by gates 1/2 | blocked |
@@ -48,7 +48,7 @@ full unified executors remain follow-up work after the upstream gates.
    states. `input-analysis.json` separately checks those consumed fields and
    the initial history/action: **all four match exactly** in this run. Do not attribute actor divergence to an unused
    FK tail merely because the raw arrays differ.
-3. **Joystick pose anchoring does not ensure velocity continuity.** Input final
+3. **Ω-Steer pose anchoring does not ensure velocity continuity.** Input final
    joint velocity versus generated first-frame velocity has these maximum
    differences across the 48 cases:
 
@@ -59,7 +59,7 @@ full unified executors remain follow-up work after the upstream gates.
    These are offline-reference boundary measurements, not observed physical
    impacts. They identify a concrete resampling/continuity issue for investigation.
 
-## Joystick scope
+## Ω-Steer scope
 
 240 cases total: three seeds × two initial motion histories × eight sequential
 commands per embodiment. All 30 same-input/same-seed repeated initial requests
@@ -89,7 +89,7 @@ were rendered. Representative saved comparison/reference frames were inspected;
 this is **not** full-video manual review. Metric QC stills use 2.5 m vertical
 framing and 0.5 m grid lines. Reference videos explicitly say FK/no physics.
 
-| Embodiment | Native / adapter comparison | Joystick references only |
+| Embodiment | Native / adapter comparison | Ω-Steer references only |
 |---|---|---|
 | G1 | `artifacts/qc/acceptance-20261108/layer1/g1/comparison.mp4` | `artifacts/qc/acceptance-20261108/layer2/g1/references.mp4` |
 | A3 | `artifacts/qc/acceptance-20261108/layer1/a3/comparison.mp4` | `artifacts/qc/acceptance-20261108/layer2/a3/references.mp4` |

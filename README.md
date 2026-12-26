@@ -1,10 +1,14 @@
-# OmegaPlayground
+# Ω-Playground
 
 [Interactive demo](https://omega-i.github.io/OmegaPlayground/) · [Report 07](https://omega-i.github.io/en/blog/simulation-data/) · [中文报告](https://omega-i.github.io/zh/blog/simulation-data/) · [Releases](https://github.com/OMEGA-i/OmegaPlayground/releases)
 
 Plan a warehouse patrol, follow the humanoid through its onboard camera and inspect the route it actually walked. The replay links camera, depth and telemetry to one clock.
 
-[![OmegaPlayground browser demo](pages/preview.png)](https://omega-i.github.io/OmegaPlayground/)
+[![Ω-Playground browser demo](pages/preview.png)](https://omega-i.github.io/OmegaPlayground/)
+
+## OMEGA software stack
+
+SeMoCo and [Ω-Steer](https://github.com/OMEGA-i/OmegaSteer) generate whole-body motion from different inputs. SeMoCo uses semantic descriptions, while Ω-Steer follows live velocity commands. [Ω-Tracker](https://github.com/OMEGA-i/OmegaTracker) tracks motion references under physical constraints. [Ω-Playground](https://github.com/OMEGA-i/OmegaPlayground) simulates the interaction and records the resulting observations.
 
 ## Try it
 

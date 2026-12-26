@@ -1,21 +1,21 @@
-# OmegaPlayground SuperMimic SDG 导出 Schema
+# Ω-Playground SuperMimic SDG 导出 Schema
 
 更新：2026-11-06。设计版本：`omega.sdg.eawm/2.0-draft`。本地推理代码已改为执行完整段后重新规划；GPU闭环质量尚待回放验收。当前逐chunk原始记录版本为 `omega.playground.executed-chunk/1`，完整LeRobot分片发布与unified adapter尚未实现。
 
 ## 1 核心约定
 
-EAWM第一阶段替代Joystick，action标签是motion reference。Tracker输出的PD target是执行记录，不是本阶段EAWM监督目标。
+EAWM第一阶段替代Ω-Steer，action标签是motion reference。Tracker输出的PD target是执行记录，不是本阶段EAWM监督目标。
 
 ```text
 实际state[k] + 同一物理时间的ego frame + task / command
-       ↓ 机器人实际history → FK → Joystick context
-Joystick → 全部未来60帧（25 FPS）
+       ↓ 机器人实际history → FK → Ω-Steer context
+Ω-Steer → 全部未来60帧（25 FPS）
        ↓ 当前实测姿态作插值锚点
 121个reference采样点（50 Hz，含t=0锚点）
        ↓ 固定 world_from_chunk 坐标变换
 Tracker流式取当前+未来10帧 → 120次PD控制 → state[k+120]
        ↓ 同步获取新的video/proprio，物理时钟不在等待期间推进
-下一次Joystick推理
+下一次Ω-Steer推理
 ```
 
 不预取下一段，不沿用预测尾帧作为实测context，不在chunk边界reset物理或Tracker history。主数据单位为一次决策chunk，用physics timestamp关联输入、reference和执行反馈。1.1版本中的提前23帧请求、40帧释放、跨chunk前瞻方案废止。
@@ -24,7 +24,7 @@ Tracker流式取当前+未来10帧 → 120次PD控制 → state[k+120]
 
 | 数据 | 当前长度 | 时间意义 |
 | --- | --- | --- |
-| Joystick模型窗口 | 64帧，25 FPS | 前4帧context + `out[:,4:]`的60帧未来 |
+| Ω-Steer模型窗口 | 64帧，25 FPS | 前4帧context + `out[:,4:]`的60帧未来 |
 | Context | 4帧实际状态特征 | k−6、k−4、k−2、k，间隔0.04秒 |
 | Reference | 121点，50 Hz | 当前锚点r[0]和未来r[1…120] |
 | PD控制 | 120步，50 Hz | 区间[k,k+120)，总计2.4秒 |
@@ -49,7 +49,7 @@ Tracker流式取当前+未来10帧 → 120次PD控制 → state[k+120]
 
 初始或reset后不足历史时重复最早实测state，并保存`valid`与实际重复tick。不得伪造负时间实测记录。生成器末帧速度特征遵循现有特征提取器的末端规则；没有访问未来实测状态。
 
-当前Joystick并不理解图像：它使用proprio构造的运动上下文和速度/方向条件。ego图像在同一决策物理时间采集并保存供EAWM训练，`video_conditioned=false`。仿真root pose属于privileged输入；将来真实机器人需有对应状态估计接口。
+当前Ω-Steer并不理解图像：它使用proprio构造的运动上下文和速度/方向条件。ego图像在同一决策物理时间采集并保存供EAWM训练，`video_conditioned=false`。仿真root pose属于privileged输入；将来真实机器人需有对应状态估计接口。
 
 ### 3.2 每段独立heading局部坐标系
 
@@ -135,7 +135,7 @@ execution.npz
 | camera_timestamp | 输入ego对应物理时间，必须等于timestamp |
 | context_source | `executed_proprio` |
 | lookahead_policy | `terminal_hold_zero_velocity` |
-| video_conditioned | false，旧Joystick不消费视觉 |
+| video_conditioned | false，旧Ω-Steer不消费视觉 |
 | status | executing/complete/reset/closed；非complete不能视作全段执行 |
 
 ### 6.2 input.npz

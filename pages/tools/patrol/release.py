@@ -23,7 +23,7 @@ def package(inputs, destination, license_file, robot_assets):
                        f"iteration {manifest['iteration']}. Source checkpoint SHA-256 {manifest['checkpoint']}.\n"
                        "Stride derived from Unitree unitree_rl_gym (BSD-3-Clause), revision "
                        "276801e46c5d433564f24658bac64f254b7d2d4b. Collision model from "
-                       "OMEGA-i/SuperMimicKit 85339ce9c081a49e174ff8fc027a506e505dbd87.\n")
+                       "OMEGA-i/OmegaTracker 85339ce9c081a49e174ff8fc027a506e505dbd87.\n")
         with zipfile.ZipFile(destination/name,"w") as z:
             notices = {
                 "NOTICE": attribution.encode(),

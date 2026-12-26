@@ -4,7 +4,7 @@ The investigation separates model identity, generated motion, native Tracker exe
 
 ## Reproduction
 
-On the active L20 host, from the Playground repository, with the SuperMimicKit environment and `PYTHONPATH=src`:
+On the active L20 host, from the Playground repository, with the Ω-Tracker environment and `PYTHONPATH=src`:
 
 ```bash
 python tools/supermimic/run_supermimic.py diagnose h2 artifacts/qc/new-h2
@@ -13,7 +13,7 @@ python tools/supermimic/run_supermimic.py diagnose h2 artifacts/qc/new-h2-auto -
 python tools/supermimic/run_supermimic.py diagnose h2 artifacts/qc/new-h2-turn --scenarios auto_turn
 ```
 
-Repeat for `a3` and `sih2300`. Use a new output directory. Joystick runs in its owner environment; Tracker and physics use the SuperMimicKit environment. GPU MJWarp runs at 200 Hz, Tracker at 50 Hz and Auto Player at 1 Hz. The diagnostic uses the actual live `World.select_command` adapter and Player, without web or rendering overhead. Output includes references, physical states, body poses, per-second Auto commands/phases, and replay metrics.
+Repeat for `a3` and `sih2300`. Use a new output directory. Ω-Steer runs in its owner environment; Tracker and physics use the Ω-Tracker environment. GPU MJWarp runs at 200 Hz, Tracker at 50 Hz and Auto Player at 1 Hz. The diagnostic uses the actual live `World.select_command` adapter and Player, without web or rendering overhead. Output includes references, physical states, body poses, per-second Auto commands/phases, and replay metrics.
 
 Saved evidence: `artifacts/qc/locomotion-isolation-20261105/` on L20 and the local workstation. Physics uses the native flat ground, not Campus/Obstacle collisions. The three `*-auto/auto/replay.mp4` videos render the saved physical states against the Obstacle background; their sampled frames were inspected. This isolates locomotion, not scene traversal.
 
@@ -23,7 +23,7 @@ The pinned Tracker verifies checkpoint digest, iteration, robot identity, named 
 
 For generated forward, idle-to-forward and idle clips, no joint-limit clipping occurred. The largest per-release projection p95 is 0.035 rad for H2 and 0.041 rad for A3; SIH2300 is below 5e-16 rad. These measurements rule against a gross rotation-conversion fault in these tests, not every possible motion.
 
-Joystick uses Bones-seed 25 FPS features. The currently pinned Trackers are the `a_lafan_50k` validation-best checkpoints: H2 20k, A3 15k and SIH2300 20k. Matching model/asset schemas do not establish that the Tracker can execute all Bones motion primitives.
+Ω-Steer uses Bones-seed 25 FPS features. The currently pinned Trackers are the `a_lafan_50k` validation-best checkpoints: H2 20k, A3 15k and SIH2300 20k. Matching model/asset schemas do not establish that the Tracker can execute all Bones motion primitives.
 
 ## Matched-reference tests
 
@@ -41,7 +41,7 @@ Generated idle, 10-second root XYZ RMSE with live heading feedback: H2 **0.480 m
 
 Removing live yaw feedback is not a general fix. For H2 generated forward, native goals accumulated roughly 90 degrees of heading drift; live feedback reduced that drift but did not repair forward speed and lateral tracking. It also does not improve every reference: H2's original Bones idle is worse with live anchoring than without it.
 
-Raw Bones primitives bypass both Joystick generation and body-rotation conversion. With live heading feedback, root XYZ RMSE was:
+Raw Bones primitives bypass both Ω-Steer generation and body-rotation conversion. With live heading feedback, root XYZ RMSE was:
 
 | Robot | Original forward, 3.68 s | Original forward-left, 8.80 s | Original idle, 9.28 s |
 | --- | ---: | ---: | ---: |
@@ -61,7 +61,7 @@ An 8 m straight task starts from the physical initial position. At 10 seconds:
 
 For a 90-degree initial heading change, A3 enters acceleration around second 8 and SIH2300 around second 9. H2 is still in the turn phase at second 9, despite reaching approximately 85 degrees; the transition also requires low physical speed. Initial turning is slow, rather than categorically disconnected.
 
-The Joystick predicts 64 frames at 25 FPS (2.56 s including context) and releases 20 new frames (0.8 s). Live code prefetches when 23 Tracker frames remain. **25 FPS is not a 25 Hz command/replanning rate.** The measured Auto traces show the reference remaining nearly stationary after the Player begins accelerating, while the Player raises its corrective velocity. This delay and the ability to request backward/lateral corrections interact poorly with incomplete low-level stop/strafe tracking.
+The Ω-Steer predicts 64 frames at 25 FPS (2.56 s including context) and releases 20 new frames (0.8 s). Live code prefetches when 23 Tracker frames remain. **25 FPS is not a 25 Hz command/replanning rate.** The measured Auto traces show the reference remaining nearly stationary after the Player begins accelerating, while the Player raises its corrective velocity. This delay and the ability to request backward/lateral corrections interact poorly with incomplete low-level stop/strafe tracking.
 
 A separate 30-second replay of the same 8 m straight task covers arrival:
 
@@ -77,7 +77,7 @@ The 30-second runs generate their references reactively and are independent tria
 
 The evidence supports a behavior-compatibility problem, compounded by Auto control timing, rather than one universal wrong-joint-order bug:
 
-1. Establish per-embodiment execution of raw Bones idle/forward/diagonal primitives before tuning FFPD. Failure without Joystick generation cannot be fixed solely by regenerating plans. A reference may also be physically unsuitable; this test alone does not distinguish that from insufficient Tracker generalization.
+1. Establish per-embodiment execution of raw Bones idle/forward/diagonal primitives before tuning FFPD. Failure without Ω-Steer generation cannot be fixed solely by regenerating plans. A reference may also be physically unsuitable; this test alone does not distinguish that from insufficient Tracker generalization.
 2. Validate generated velocity changes and lateral commands against those same primitives. Record command, generated root velocity and measured velocity separately.
 3. Align Auto command smoothing, reference release latency, and arrival/stop behavior with the measured execution capability. Do not widen safety/arrival thresholds merely to label tasks successful.
 4. Preserve the current 1 Hz Player contract while measuring the actual command-to-motion delay. Do not silently treat the 25 FPS reference clock as the planner update frequency.

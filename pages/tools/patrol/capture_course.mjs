@@ -4,7 +4,7 @@ const [origin,body,out]=process.argv.slice(2);
 const browser=await chromium.launch({channel:'chrome'});
 try{
 const page=await browser.newPage();
-await page.goto(new URL('/PlayGround/inspection/warehouse-layout.json',origin).href);
+await page.goto(new URL('/OmegaPlayground/inspection/warehouse-layout.json',origin).href);
 const trial=await page.evaluate(async body=>{
  const {loadCourse,startRun}=await import('/src/patrol/physics.js');
  const course=await loadCourse('/__patrol/'+body+'/patrol.json',new AbortController().signal);

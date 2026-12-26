@@ -5,11 +5,11 @@ const zh=Astro.params.lang==="zh",lang=zh?"zh":"en";
 ---
 <!doctype html>
 <html lang={lang}>
-<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>PlayGround · OMEGA</title></head>
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>OmegaPlayground · OMEGA</title></head>
 <body>
 <header><a class="brand" href={`https://omega-i.github.io/${lang}/`}>OMEGA</a>
 <nav><a href={`https://omega-i.github.io/${lang}/blog/simulation-data/`}>{zh?"报告 07":"Report 07"} ↗</a>
-<a href="https://github.com/OMEGA-i/PlayGround">GitHub ↗</a>
+<a href="https://github.com/OMEGA-i/OmegaPlayground">GitHub ↗</a>
 <a href={import.meta.env.BASE_URL+(zh?"":"zh/")}>{zh?"EN":"中文"}</a></nav></header>
 <main><h1>OmegaPlayground</h1>
 <p>{zh?"切换第一视角查看巡检记录，或选择自选巡检来规划路线。":"Replay the patrol from the robot’s perspective or plan a route of your own."}</p>

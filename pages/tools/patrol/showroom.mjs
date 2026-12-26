@@ -4,7 +4,7 @@ import {writeFile, mkdir} from 'node:fs/promises';
 const browser=await chromium.launch({channel:'chrome'});
 try{
  const page=await browser.newPage();
- await page.goto(new URL('/PlayGround/inspection/warehouse-layout.json',process.argv[2]).href);
+ await page.goto(new URL('/OmegaPlayground/inspection/warehouse-layout.json',process.argv[2]).href);
  const {objects,racks}=await page.evaluate(async()=>{
    const T=await import('/node_modules/.vite/deps/three.js');
    const {showroom}=await import('/src/showroom/scene.js');

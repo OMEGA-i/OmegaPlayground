@@ -1,4 +1,4 @@
-name: Publish PlayGround on Pages
+name: Publish OmegaPlayground on Pages
 on:
   workflow_dispatch:
   push:

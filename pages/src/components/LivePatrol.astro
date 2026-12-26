@@ -1,8 +1,8 @@
 ---
 import trial from "../../public/inspection/record.json";
 const en=Astro.props.lang==="en",t=(a:string,b:string)=>en?a:b;
-const g1=import.meta.env.PUBLIC_G1_PATROL_MANIFEST || "/PlayGround/models/g1/patrol.json";
-const manifest=import.meta.env.PUBLIC_A3_PATROL_MANIFEST || "/PlayGround/models/a3/patrol.json";
+const g1=import.meta.env.PUBLIC_G1_PATROL_MANIFEST || "/OmegaPlayground/models/g1/patrol.json";
+const manifest=import.meta.env.PUBLIC_A3_PATROL_MANIFEST || "/OmegaPlayground/models/a3/patrol.json";
 const names={inbound:t("Inbound","收货口"),inventory:t("Inventory","库存区"),dispatch:t("Dispatch","发货口"),dock:t("Dock","充电区")};
 const x=(n:number)=>54+42*n,y=(n:number)=>194-42*n;
 ---
@@ -10,7 +10,7 @@ const x=(n:number)=>54+42*n,y=(n:number)=>194-42*n;
  <div class="mode"><button class="selected" data-recorded aria-pressed="true">{t("Recorded patrol","巡检回放")}</button><button data-design aria-pressed="false">{t("Plan a patrol","自选巡检")}</button></div>
  <div data-editor hidden>
   <label class="live-angle">{t("Camera","机位")} <select data-live-angle><option value="chase">{t("Follow camera","第三人称跟随")}</option><option value="eye">{t("Head camera","第一视角")}</option></select></label>
-  <div class="panes"><figure class="eye"><canvas data-eye aria-label={t("Live simulation camera","现场仿真机位")}></canvas><img src="/PlayGround/inspection/a3-start.webp" alt="" data-poster /></figure>
+  <div class="panes"><figure class="eye"><canvas data-eye aria-label={t("Live simulation camera","现场仿真机位")}></canvas><img src="/OmegaPlayground/inspection/a3-start.webp" alt="" data-poster /></figure>
   <figure class="plan"><figcaption>{t("Patrol map","巡检地图")}</figcaption>
    <svg data-floor viewBox="-16 -34 385 364" role="group" aria-label={t("Choose inspection stops in visit order","按巡检顺序选择站点")}>
     <defs><pattern id="livegrid" width="42" height="42" x="12" y="26" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#dbe0e6"/></pattern></defs>

@@ -8,7 +8,7 @@ test("A3 route editor works with keyboard and retains recorded playback without 
   await page.addInitScript(() =>
     Object.defineProperty(navigator, "gpu", { value: undefined }),
   );
-  await page.goto("/PlayGround/?body=a3&mode=live#scene");
+  await page.goto("/OmegaPlayground/?body=a3&mode=live#scene");
   const editor = page.locator("[data-editor]");
   await expect(editor).toBeVisible();
   await editor.getByRole("button", { name: "Inventory" }).press("Enter");

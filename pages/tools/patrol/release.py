@@ -36,7 +36,7 @@ def package(inputs, destination, license_file, robot_assets):
                 data = notices[member] if member in notices else (source/member).read_bytes()
                 z.writestr(zipfile.ZipInfo(member),data,compress_type=zipfile.ZIP_DEFLATED)
         assets[body] = dict(file=name,sha256=digest(destination/name),bytes=(destination/name).stat().st_size,checkpoint=manifest["checkpoint"])
-    LOCK.write_text(json.dumps(dict(repo="OMEGA-i/PlayGround",tag="web-patrol-lafan-v2",assets=assets),indent=2)+"\n")
+    LOCK.write_text(json.dumps(dict(repo="OMEGA-i/OmegaPlayground",tag="web-patrol-lafan-v2",assets=assets),indent=2)+"\n")
 def stage(inputs, destination):
     manifest=json.loads(LOCK.read_text())
     for body, asset in manifest["assets"].items():

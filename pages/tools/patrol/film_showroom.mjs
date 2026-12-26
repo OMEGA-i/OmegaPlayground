@@ -9,7 +9,7 @@ const browser=await chromium.launch({channel:'chrome'});
 try {
   const page=await browser.newPage();
   await page.routeWebSocket("**/*",socket=>socket.close());
-  await page.goto(new URL('/PlayGround/inspection/warehouse-layout.json',origin).href);
+  await page.goto(new URL('/OmegaPlayground/inspection/warehouse-layout.json',origin).href);
   await page.evaluate(async ({body,record})=>{
     const {makeEye}=await import('/src/patrol/eye.js');
     const {loadCourse,startRun}=await import('/src/patrol/physics.js');

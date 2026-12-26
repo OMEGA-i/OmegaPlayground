@@ -175,7 +175,7 @@ export function mountLive(root) {
     active?.abort();
     root.dataset.manifest=root.dataset[body.value] || "";
     resetView();
-    get("poster").src=body.value==="a3"?"/PlayGround/inspection/a3-start.webp":"/PlayGround/inspection/start.webp";
+    get("poster").src=body.value==="a3"?"/OmegaPlayground/inspection/a3-start.webp":"/OmegaPlayground/inspection/start.webp";
     get("poster").style.left=get("live-angle").value==="eye"?"-100%":"0";
     if(open)status(availability()||t("Route ready at dock.","路线已保留，从充电区出发。"));
     paintPlan();

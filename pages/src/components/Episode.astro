@@ -33,7 +33,7 @@ labels.aligned=t("Facing the cross aisle","机身转入横向通道");
 <div class="view-controls"><ModelSwitch control="data-model-choice" label={en?"Playback model":"回放本体"}  />
 <label>{t("Camera","机位")}<select aria-label={t("Observation","观测方式")} data-angle>{(en?["Third person","First person + map","Depth · 0–8 m","Ground track","All observations"]:["第三人称","第一视角 + 地图","深度 · 0–8 m","地面轨迹","全部观测"]).map((v,i)=><option value={i} selected={i===0}>{v}</option>)}</select></label></div></header>
 <LivePatrol lang={en?"en":"zh"}/>
-<div class="observation" data-view-mode="1"><div class="screen" data-angle="1"><video preload="metadata" muted playsinline  poster="/PlayGround/inspection/start.webp" aria-label={t("Synchronized camera, depth and trajectory observations","同步相机、深度和轨迹观测")}></video></div>
+<div class="observation" data-view-mode="1"><div class="screen" data-angle="1"><video preload="metadata" muted playsinline  poster="/OmegaPlayground/inspection/start.webp" aria-label={t("Synchronized camera, depth and trajectory observations","同步相机、深度和轨迹观测")}></video></div>
 <figure class="floorplan">
 <figcaption>{t("Inspection route","巡检路线")} <small>{t("Top view · metres","俯视 · 米")}</small></figcaption>
 <svg viewBox="0 0 350 272" role="img" aria-label={t("Measured path and pelvis heading around the warehouse racks","货架周围的实测路线与骨盆朝向")}>
@@ -113,7 +113,7 @@ for(const root of document.querySelectorAll<HTMLElement>("[data-episode]")){
         stop.setAttribute("aria-label",caption);stop.querySelector("title")!.textContent=caption;
       }
     }
-    video.poster=a3?"/PlayGround/inspection/a3-start.webp":"/PlayGround/inspection/start.webp";
+    video.poster=a3?"/OmegaPlayground/inspection/a3-start.webp":"/OmegaPlayground/inspection/start.webp";
     setSource(id);
     root.querySelector("[data-kind]")!.textContent=id.toUpperCase()+(en?" · Recorded physics trial":" · 物理执行记录");
     root.querySelector("[data-policy]")!.textContent=a3?(en?"A3 follows a retargeted gait with its own a15k tracker.":"A3 使用自身的 a15k 策略跟踪重定向步态。"):(en?"G1 follows a walking cycle with its a45k tracker.":"G1 使用自身的 a45k 策略跟踪步态。");
@@ -130,7 +130,7 @@ for(const root of document.querySelectorAll<HTMLElement>("[data-episode]")){
   const observation=root.querySelector<HTMLElement>(".observation")!;
   function setSource(id:string){
     const n=Number(angle.value),mobile=matchMedia("(max-width:720px)").matches;
-    const path=n<2 ? "/PlayGround/inspection/"+id+"-"+(n===0?"chase":"eye")+(mobile?"-720":"")+".mp4" : "/PlayGround/inspection/"+(id==="a3"?"a3":"episode")+".mp4";
+    const path=n<2 ? "/OmegaPlayground/inspection/"+id+"-"+(n===0?"chase":"eye")+(mobile?"-720":"")+".mp4" : "/OmegaPlayground/inspection/"+(id==="a3"?"a3":"episode")+".mp4";
     screen.dataset.angle=observation.dataset.viewMode=angle.value;
     if(video.getAttribute("src")!==path)video.src=path;
   }
@@ -180,7 +180,7 @@ for(const root of document.querySelectorAll<HTMLElement>("[data-episode]")){
 
   };
   function loadRecord(id:string){
-    fetch(id==="a3"?"/PlayGround/inspection/a3-record.json":"/PlayGround/inspection/record.json").then(r=>r.json()).then(data=>{
+    fetch(id==="a3"?"/OmegaPlayground/inspection/a3-record.json":"/OmegaPlayground/inspection/record.json").then(r=>r.json()).then(data=>{
       if(model.value===id){record=data;refresh();}
     }).catch(()=>{});
   }

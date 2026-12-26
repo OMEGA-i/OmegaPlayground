@@ -8,7 +8,7 @@ try {
     viewport: { width: 1180, height: 820 },
   });
   await page.goto(
-    new URL("/PlayGround/?body=a3&mode=live#scene", origin).href,
+    new URL("/OmegaPlayground/?body=a3&mode=live#scene", origin).href,
   );
   const panel = page.locator("[data-editor]"),
     floor = panel.locator("[data-floor]");

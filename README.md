@@ -1,14 +1,14 @@
 # OmegaPlayground
 
-[Interactive demo](https://omega-i.github.io/PlayGround/) · [Report 07](https://omega-i.github.io/en/blog/simulation-data/) · [中文报告](https://omega-i.github.io/zh/blog/simulation-data/) · [Releases](https://github.com/OMEGA-i/PlayGround/releases)
+[Interactive demo](https://omega-i.github.io/OmegaPlayground/) · [Report 07](https://omega-i.github.io/en/blog/simulation-data/) · [中文报告](https://omega-i.github.io/zh/blog/simulation-data/) · [Releases](https://github.com/OMEGA-i/OmegaPlayground/releases)
 
 Plan a warehouse patrol, follow the humanoid through its onboard camera and inspect the route it actually walked. The replay links camera, depth and telemetry to one clock.
 
-[![OmegaPlayground browser demo](pages/preview.png)](https://omega-i.github.io/PlayGround/)
+[![OmegaPlayground browser demo](pages/preview.png)](https://omega-i.github.io/OmegaPlayground/)
 
 ## Try it
 
-Open [the turn at 10.8 s](https://omega-i.github.io/PlayGround/?view=ego&t=10.8#scene) and switch between the onboard view and the map. Choose **Plan a patrol** to change the route. The live browser controller steers recorded gait references in MuJoCo.
+Open [the turn at 10.8 s](https://omega-i.github.io/OmegaPlayground/?view=ego&t=10.8#scene) and switch between the onboard view and the map. Choose **Plan a patrol** to change the route. The live browser controller steers recorded gait references in MuJoCo.
 
 See the [simulation and data guide](GUIDE.zh-CN.md) for the native pipeline.
 

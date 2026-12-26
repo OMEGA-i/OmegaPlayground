@@ -12,7 +12,7 @@ test("both recorded policies finish the warehouse mission without rack contact",
 });
 
 test("physical inspection keeps camera, event and telemetry on one clock",async({page})=>{
-  await page.goto("/PlayGround/");
+  await page.goto("/OmegaPlayground/");
   const episode=page.locator("[data-episode]");
   await episode.getByRole("button",{name:/Inspection complete/}).click();
   await expect(episode.locator(".replay-controls output")).toContainText(Number(g1.events.find(row=>row[0]==="inventory")![1]).toFixed(2));
@@ -25,7 +25,7 @@ test("physical inspection keeps camera, event and telemetry on one clock",async(
 test("Playground camera changes share one clock and finish at the recorded receipt", async ({
   page,
 }) => {
-  await page.goto("/PlayGround/");
+  await page.goto("/OmegaPlayground/");
   const episode=page.locator("[data-episode]");
   const timeline=episode.locator("input[type=range]");
   await timeline.fill("12");

@@ -1,0 +1,41 @@
+name: Publish PlayGround on Pages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["pages/**", ".github/workflows/pages.yml"]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    defaults:
+      run:
+        working-directory: pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: pages/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: Download and verify pinned patrol assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          lock=tools/patrol/release-lock.json
+          gh release download "$(jq -r .tag "$lock")" --repo "$(jq -r .repo "$lock")" --pattern 'patrol-*-v2.zip' --dir "$RUNNER_TEMP/patrol"
+          python3 tools/patrol/release.py stage "$RUNNER_TEMP/patrol" dist
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages/dist
+      - uses: actions/deploy-pages@v4

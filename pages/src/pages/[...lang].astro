@@ -1,0 +1,27 @@
+---
+import Episode from "../components/Episode.astro";
+export function getStaticPaths(){return [{params:{lang:undefined}},{params:{lang:"zh"}}]}
+const zh=Astro.params.lang==="zh",lang=zh?"zh":"en";
+---
+<!doctype html>
+<html lang={lang}>
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>PlayGround · OMEGA</title></head>
+<body>
+<header><a class="brand" href={`https://omega-i.github.io/${lang}/`}>OMEGA</a>
+<nav><a href={`https://omega-i.github.io/${lang}/blog/simulation-data/`}>{zh?"报告 07":"Report 07"} ↗</a>
+<a href="https://github.com/OMEGA-i/PlayGround">GitHub ↗</a>
+<a href={import.meta.env.BASE_URL+(zh?"":"zh/")}>{zh?"EN":"中文"}</a></nav></header>
+<main><h1>OmegaPlayground</h1>
+<p>{zh?"切换第一视角查看巡检记录，或选择自选巡检来规划路线。":"Replay the patrol from the robot’s perspective or plan a route of your own."}</p>
+<div id="scene"><Episode lang={lang}/></div></main>
+</body></html>
+<style is:global>
+*{box-sizing:border-box}
+body{--font:system-ui,sans-serif;--mono:ui-monospace,Consolas,monospace;background:#f5f8fc;color:#0a1629;font:16px/1.5 var(--font);max-width:1520px;margin:auto;padding:0 clamp(12px,4vw,64px)}
+body>header,body>header nav{display:flex;align-items:center;gap:clamp(10px,2vw,28px)}
+body>header{justify-content:space-between;padding:20px 0;border-bottom:1px solid #ccd6e1;font-size:clamp(12px,1.4vw,16px)}
+.brand{font-weight:850;letter-spacing:.06em}
+a{text-decoration:none;color:inherit}a:hover{color:#2875c9}
+h1{font-size:clamp(38px,4vw,62px);line-height:1.1;letter-spacing:-.07em;margin:28px 0 8px}
+main>p{margin:0;color:#486079}
+#scene{margin:24px 0 60px;--bg:#fff;--fg:#101d30;--paper:white;--accent:#045ad3;--rule:#cdd9e7;--muted:#49617a;--tint:#edf4ff} [hidden]{display:none!important}button,input,select{font:inherit}button{cursor:pointer}#scene .episode header{margin:0 0 12px}#scene .episode h2{margin:0;font-size:23px}#scene .episode header p{margin:0}#scene .floorplan{background:#132337;color:#eef7ff;--fg:#ecf6ff;--muted:#bfcede;--accent:#64efd8;--bg:#102136;--rule:#567087;--paper:#182d47}#scene .floorplan svg{color:#cff9ff}#scene .mode button.selected{background:#122338;color:#66efd9}#scene .floorplan text{fill:#fff;stroke:#132337}#scene .floorplan small,#scene .floorplan .keys{color:#dbeaf9}#scene .floorplan rect[rx]{fill:#425974;stroke:#70859e}</style>

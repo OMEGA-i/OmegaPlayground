@@ -97,7 +97,7 @@ export async function makeEye(canvas, signal, cfg, tracking = false) {
   const glbBase =
     (typeof window !== "undefined" && window.__OMEGA_GLB_BASE__) ||
     defaultGlbBase;
-  const glbUrl = glbBase + (cfg.body === "a3" ? "a3/robot.glb" : "g1.glb");
+  const glbUrl = cfg.visual ?? (glbBase + (cfg.body === "a3" ? "a3/robot.glb" : "g1.glb"));
   const model = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(glbUrl)).scene;
   sculptRobotMaterials(model);
 
@@ -105,8 +105,12 @@ export async function makeEye(canvas, signal, cfg, tracking = false) {
     const node = model.getObjectByName(name);
     return node ? [[node, i]] : [];
   });
-  if (links.length < cfg.qids.length) throw Error("Missing robot visual frames");
-  const meshBasis = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
+  // Multiple hinge joints may drive one rigid link (e.g. SIH2300).
+  const missing = cfg.visual
+    ? cfg.tracked.some(name => !model.getObjectByName(name))
+    : links.length < cfg.qids.length;
+  if (missing) throw Error("Missing robot visual frames");
+  const meshBasis = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), cfg.zUp ? 0 : Math.PI / 2);
   scene.add(model);
 
   // Soft ground shadow pool tracking the pelvis
@@ -196,7 +200,7 @@ export async function makeEye(canvas, signal, cfg, tracking = false) {
     }
   }
 
-  function draw(s, angle = "chase", overlay = true) {
+  function draw(s, angle = "chase", overlay = true, split = false) {
     const w = canvas.clientWidth || canvas.width,
       h = canvas.clientHeight || canvas.height;
     if (!w || !h) return;
@@ -276,6 +280,15 @@ export async function makeEye(canvas, signal, cfg, tracking = false) {
       }
       camera.position.copy(target).add(offset);
       camera.lookAt(target);
+      if (ghost?.visible) {
+        // Separate along camera right so orbiting keeps the poses aligned.
+        const right = new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);
+        ghost.position.copy(right).multiplyScalar(split ? -1.12 : 0);
+        if (split) {
+          camera.position.addScaledVector(right,-0.56);
+          camera.position.addScaledVector(offset,Math.max(0,0.93/camera.aspect-1));
+        }
+      }
     } else {
       camera.position.fromArray(s.eye);
       camera.lookAt(

@@ -23,7 +23,7 @@ async function fetchAsset(url, signal) {
   if (!r.ok) throw Error("Asset " + r.status);
   return r;
 }
-export async function loadCourse(manifest, signal) {
+export async function loadCourse(manifest, signal, studio = false) {
   let hasWebGpu = false;
   if (typeof navigator !== "undefined" && navigator.gpu) {
     try {
@@ -34,6 +34,7 @@ export async function loadCourse(manifest, signal) {
   }
   const base = new URL(manifest, location.href);
   const cfg = await (await fetchAsset(base, signal)).json();
+  if (cfg.visual) cfg.visual = new URL(cfg.visual, base).href;
   const asset = (name) => fetchAsset(new URL(cfg[name], base), signal);
   const { default: loadMuJoCo } = await import(/* @vite-ignore */ mjModule);
   const [mj, xml, gait, actor] = await Promise.all([
@@ -45,7 +46,16 @@ export async function loadCourse(manifest, signal) {
   signal.throwIfAborted();
   ort.env.wasm.numThreads = 1;
   ort.env.wasm.wasmPaths = { wasm: new URL(ortWasm, location.href).href };
-  const model = mj.MjModel.from_xml_string(xml);
+  // Standalone tracking has a flat stage, with no invisible warehouse collisions.
+  let scene = xml;
+  if (studio) {
+    const doc = new DOMParser().parseFromString(xml, "application/xml");
+    const racks = new Set(cfg.racks.map(([name]) => name));
+    for (const geom of doc.querySelectorAll("worldbody > geom"))
+      if (racks.has(geom.getAttribute("name"))) geom.remove();
+    scene = new XMLSerializer().serializeToString(doc);
+  }
+  const model = mj.MjModel.from_xml_string(scene);
   try {
     let net;
     let provider = "WASM · CPU";
@@ -83,7 +93,7 @@ export async function loadCourse(manifest, signal) {
   }
 }
 
-export function startRun(course, route, capture, trackReference = false) {
+export function startRun(course, route, capture, trackReference = false, sequence = null) {
   const { mj, model, cfg, net, gait } = course,
     data = new mj.MjData(model);
   const reference = trackReference ? new mj.MjData(model) : null;
@@ -91,7 +101,7 @@ export function startRun(course, route, capture, trackReference = false) {
   const history = new Float32Array(10 * OBS),
     goals = new Float32Array(11 * DIM);
   const frame = (i) => gait.subarray(i * DIM, (i + 1) * DIM);
-  const initial = frame(0),
+  const initial = sequence?.subarray(0, DIM) ?? frame(0),
     still = frame(1),
     period = gait.length / DIM - 2;
   let tick = 0,
@@ -195,7 +205,7 @@ export function startRun(course, route, capture, trackReference = false) {
     data.xfrc_applied.set(force, 6 * link);
     impulseTicks = 6;
   }
-  async function step() {
+  function patrolGoals() {
     const [id, x, y, dwell] = route[stage];
     const q = data.qpos,
       rotation = yaw(q.subarray(3, 7)),
@@ -238,6 +248,12 @@ export function startRun(course, route, capture, trackReference = false) {
         row[13 + NJ + j] *= gain;
       }
     }
+    return { id, x, y, dwell, px, py, omega };
+  }
+  async function step() {
+    const q = data.qpos;
+    const waypoint = sequence ? null : patrolGoals();
+    if (sequence) goals.set(sequence.subarray(tick * DIM, (tick + 11) * DIM));
     const feeds = {
       history: new ort.Tensor("float32", history, [1, 10, OBS]),
       goals: new ort.Tensor("float32", goals, [1, 11, DIM]),
@@ -253,7 +269,7 @@ export function startRun(course, route, capture, trackReference = false) {
       if (impulseTicks > 0 && --impulseTicks === 0) data.xfrc_applied.fill(0);
       alignReference(goals.subarray(DIM,2*DIM));
       observe(a);
-      if(capture)capture({state:snapshot(),action:[...a],command:[tick,Math.hypot(goals[7],goals[8]),omega,stage]});
+      if(capture)capture({state:snapshot(),action:[...a],command:[tick,Math.hypot(goals[7],goals[8]),waypoint?.omega ?? 0,stage]});
     } finally {
       action.dispose();
       feeds.history.dispose();
@@ -261,21 +277,24 @@ export function startRun(course, route, capture, trackReference = false) {
     }
     tick++;
     const [nx, ny] = local(q[0], q[1]);
-    const previous = route[stage - 1] || ["dock", 0, 0];
-    const dx = x - previous[1], dy = y - previous[2];
-    const along = clamp(((nx - previous[1]) * dx + (ny - previous[2]) * dy) / (dx * dx + dy * dy || 1), 0, 1);
-    const deviation = Math.hypot(nx - previous[1] - along * dx, ny - previous[2] - along * dy);
-    outsideTicks = deviation > 1.0 ? outsideTicks + 1 : 0;
-    const speed = Math.hypot(nx - px, ny - py) / DT;
-    held =
-      Math.hypot(nx - x, ny - y) <= 0.55 && (!dwell || speed <= 0.28)
-        ? held + 1
-        : 0;
-    if (held >= Math.max(1, dwell / DT)) {
-      if(capture)capture({event:[id,tick*DT]});
-      if (dwell) completed.push(id);
-      stage++;
-      held = 0;
+    if (waypoint) {
+      const { id, x, y, dwell, px, py } = waypoint;
+      const previous = route[stage - 1] || ["dock", 0, 0];
+      const dx = x - previous[1], dy = y - previous[2];
+      const along = clamp(((nx - previous[1]) * dx + (ny - previous[2]) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+      const deviation = Math.hypot(nx - previous[1] - along * dx, ny - previous[2] - along * dy);
+      outsideTicks = deviation > 1.0 ? outsideTicks + 1 : 0;
+      const speed = Math.hypot(nx - px, ny - py) / DT;
+      held =
+        Math.hypot(nx - x, ny - y) <= 0.55 && (!dwell || speed <= 0.28)
+          ? held + 1
+          : 0;
+      if (held >= Math.max(1, dwell / DT)) {
+        if(capture)capture({event:[id,tick*DT]});
+        if (dwell) completed.push(id);
+        stage++;
+        held = 0;
+      }
     }
     const tilt = inverseRotate(q.subarray(3, 7), [0, 0, -1])[2];
     const refTilt = inverseRotate(
@@ -290,6 +309,7 @@ export function startRun(course, route, capture, trackReference = false) {
       ...state(),
       end: failed
         ? "fall"
+        : sequence ? (tick + 10 >= sequence.length / DIM ? "complete" : null)
         : stage === route.length
           ? "returned"
           : outsideTicks >= 25

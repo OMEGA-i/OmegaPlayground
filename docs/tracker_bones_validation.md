@@ -19,7 +19,7 @@ All four models ran on L20 GPU 0 with the same held-out LAFAN `walk3_subject3` s
 
 Global XYZ error includes accumulated drift and is larger on this clip than in the historical a-course replay. In particular, H2/A3 drift remains substantial. `failed=false` is the Tracker's own termination criterion, not acceptance of trajectory accuracy, foot/knee contacts, stop/turn control, or full BONES coverage. Those remain separate task/contact gates under OmegaSDG.
 
-Private artifacts: `artifacts/qc/supermimic-bones-20261107/<robot>/` contains the audited contract, named reference, physical rollout/body poses, result and rendered replay. The root `summary.json` records numerical errors. Checkpoints remain in private shared storage.
+Private artifacts: `artifacts/qc/tracker-bones-20261107/<robot>/` contains the audited contract, named reference, physical rollout/body poses, result and rendered replay. The root `summary.json` records numerical errors. Checkpoints remain in private shared storage.
 
 ## Online load
 

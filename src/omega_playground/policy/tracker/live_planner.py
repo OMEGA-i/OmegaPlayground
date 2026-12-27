@@ -37,7 +37,7 @@ class RollingSteer:
             if sha256(path) != pins[stage]['sha256']:
                 raise ValueError(f'Ω-Steer {stage} digest mismatch')
             ck = torch.load(path,map_location='cpu',weights_only=False,mmap=True)
-            audit = ck['joystick_audit']
+            audit = ck['steer_audit']
             verify_contract(audit,manifest,self.features,self.xml,tokenizer)
             model,_ = build_model(activate(),stage,rep,audit['steps'],
                                   tokenizer=tokenizer if stage=='pose' else None,

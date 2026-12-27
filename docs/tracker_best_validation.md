@@ -15,6 +15,6 @@ Validation used the held-out `walk3_subject3` clip, source frames 1000:1511 at 5
 
 All four replay videos were generated from saved physical body poses, and sampled frames were visually inspected. No missing robot or detached body binding was observed in those samples. This is not a full motion-dataset visual acceptance.
 
-Private QC artifacts on L20 and the local workstation: `artifacts/qc/supermimic-best-20261104/<robot>/` contains `contract.json`, `reference50.npz`, `rollout.npz`, `body_states.npz`, `result.json`, `replay.mp4`, `ego.mp4`, and `qc.jpg`. `summary.json` records the measurements above. Source metadata snapshots are preserved separately in the QC root.
+Private QC artifacts on L20 and the local workstation: `artifacts/qc/tracker-best-20261104/<robot>/` contains `contract.json`, `reference50.npz`, `rollout.npz`, `body_states.npz`, `result.json`, `replay.mp4`, `ego.mp4`, and `qc.jpg`. `summary.json` records the measurements above. Source metadata snapshots are preserved separately in the QC root.
 
 Online reload confirmed `/api/state`: `ready=true`, `avatar=sih2300`, `tracker_release=a-lafan-best-20261104`, `tracker_iterations=20000`, SHA-256 `7de00d07ef9784d19a3d8f4df43881f51050bcc2dd43f8356399ceb3d7d7cdc9`. The worker is paused and ready. Other embodiments resolve their new checkpoint when selected/rebuilt. Existing Ω-Steer pins and SONIC remain unchanged.

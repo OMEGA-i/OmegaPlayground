@@ -152,7 +152,7 @@ Saved traces contain state, actions, history, PD targets, contacts and models.
 
 ```bash
 CUDA_VISIBLE_DEVICES=1 \
-PYTHONPATH=$OMEGA_SHARED_ROOT/venvs/pg-mjw4-deterministic-overlay:$OMEGA_SHARED_ROOT/SuperMimicKit-pg-mjw4-audit:src \
+PYTHONPATH=$OMEGA_SHARED_ROOT/venvs/pg-mjw4-deterministic-overlay:$OMEGA_SHARED_ROOT/OmegaTracker-pg-mjw4-audit:src \
 ../OmegaTracker/.venv/bin/python tools/acceptance/tracker_plane.py \
   --robot g1 --deterministic --native-control --steps 100 --output NEW_DIRECTORY
 ```

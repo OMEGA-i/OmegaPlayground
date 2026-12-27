@@ -19,7 +19,7 @@ def package(inputs, destination, license_file, robot_assets):
         if (manifest["iteration"],manifest["checkpoint"]) != expected[body]:
             raise ValueError(f"Unexpected LAFAN course A source for {body}")
         name = f"patrol-{body}-lafan-v2.zip"
-        attribution = (f"OMEGA SuperMimicKit courses-20261107, LAFAN course A, {body}, "
+        attribution = (f"OMEGA Ω-Tracker courses-20261107, LAFAN course A, {body}, "
                        f"iteration {manifest['iteration']}. Source checkpoint SHA-256 {manifest['checkpoint']}.\n"
                        "Stride derived from Unitree unitree_rl_gym (BSD-3-Clause), revision "
                        "276801e46c5d433564f24658bac64f254b7d2d4b. Collision model from "

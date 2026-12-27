@@ -18,17 +18,17 @@
   "g1": {
     "pose": {
       "path": "runs/g1/fsq100k_25fps/pose/best.ckpt",
-      "sha256": "1d611e8a6973fd7e73d7d2eb0f1a2d3f4d8ac0b5d139dd71f8496f39fbc16175",
+      "sha256": "01b9f4295ced545c966860b31421f34282ce26339b431e5d39ec8a7aed45af15",
       "step": 55000
     },
     "root": {
       "path": "runs/g1/fsq100k_25fps/root/best.ckpt",
-      "sha256": "adb3fa4b4205d7ce5e093abb0e33e3ee844e512aa8c95fcc3a987d490a53b87a",
+      "sha256": "dcb77c530b78ba58c9668d0e9f7af3d1c1a3d30ce1796dba81d14702945e7c43",
       "step": 25000
     },
     "tokenizer": {
       "path": "runs/g1/fsq100k_25fps/tokenizer/last.ckpt",
-      "sha256": "ffa3da5e59c9e3be528b603b1957de38f4290bc0f18147e0330eee679f51bb11"
+      "sha256": "4949020a5a13cc1ec92e54291ee03f1d26208d37816d5a17509f826a69fa4367"
     }
   },
   "h2": {

@@ -16,7 +16,7 @@ start() {
 }
 start selector http://127.0.0.1:18784/active python3 tools/workbench/workbench_selector.py
 start native http://127.0.0.1:18782/api/state bash deploy/serve-native.sh
-start supermimic http://127.0.0.1:18783/api/state "${OMEGA_SUPERMIMIC_PYTHON:-../OmegaTracker/.venv/bin/python}" -u tools/supermimic/serve_supermimic_live.py --scene "${OMEGA_SCENE:-campus}" --robot "${OMEGA_SUPERMIMIC_ROBOT:-g1}"
+start tracker http://127.0.0.1:18783/api/state "${OMEGA_TRACKER_PYTHON:-../OmegaTracker/.venv/bin/python}" -u tools/tracker/serve_tracker_live.py --scene "${OMEGA_SCENE:-campus}" --robot "${OMEGA_TRACKER_ROBOT:-g1}"
 conf="$PWD/$logs/playground.conf"
 sed "s/@PUBLIC_PORT@/$port/g" deploy/playground.conf >"$conf.tmp"
 mv "$conf.tmp" "$conf"

@@ -8,8 +8,8 @@
 
 - **Auto · 手绘**　在二维地图上添加、移动或删除关键点，预览平滑的 B 样条，点击「执行任务」。地图叠加红色障碍/无支撑区域和橙色 0.6 m 净空边界；预览会标红不可通行部分并禁止执行。FFPD 以 1 Hz 读取实际位姿，先调整朝向，再跟踪轨迹。
 - **Manual · 键盘**　W/S 前进或后退，A/D 转向。松键将指令归零，实际停稳效果取决于策略。
-- **仿真配置**　工作流（SONIC / SuperMimic）、物理本体和外观分别选择。SONIC 支持 G1；SuperMimic 支持 G1/H2/A3/SIH2300，SIH2300 可选原生/UE4/UE5 外观。装备为空手或预制盾牌+警棍。工作流通过独立按钮切换，需先暂停，并进入目标工作流保存的状态；切换场景或应用机器人配置会重建仿真并清除任务。所有浏览器共享当前环境。
-- **运动指令**　SONIC 支持 Walk/Run 和速度；SuperMimic 仅提供速度，其 Ω-Steer 没有独立步态输入。Auto 由 FFPD 控制方向，Manual 由键盘控制方向；暂停/继续在两种模式下均可见。
+- **仿真配置**　工作流（SONIC / Ω-Tracker）、物理本体和外观分别选择。SONIC 支持 G1；Ω-Tracker 支持 G1/H2/A3/SIH2300，SIH2300 可选原生/UE4/UE5 外观。装备为空手或预制盾牌+警棍。工作流通过独立按钮切换，需先暂停，并进入目标工作流保存的状态；切换场景或应用机器人配置会重建仿真并清除任务。所有浏览器共享当前环境。
+- **运动指令**　SONIC 支持 Walk/Run 和速度；Ω-Tracker 仅提供速度，其 Ω-Steer 没有独立步态输入。Auto 由 FFPD 控制方向，Manual 由键盘控制方向；暂停/继续在两种模式下均可见。
 - **恢复**　原地恢复使用失败位置，原点恢复使用任务起点。恢复后 FFPD 从重置位置继续执行已有轨迹。
 
 Ego View 与 Main View 显示「视频 接收 / 渲染 FPS」：接收值按浏览器收到的完整帧统计（最近 2 秒），渲染值为服务端实际输出帧率。暂停或断流后接收值会归零。Main View 使用 H.265/WebSocket，不支持解码时回退 JPEG；Ego View 当前使用 MJPEG。
@@ -21,18 +21,18 @@ FFPD 是单人的程序化 Player。Auto 由它把手绘轨迹转换为移动速
 | 工作流 | Ω-Steer 参考帧率 | Tracker 控制频率 | 可绑定的外观 |
 |---|---|---|---|
 | SONIC · G1 | SonicG1Joystick，30 Hz | SonicG1Tracker，50 Hz | G1 |
-| SuperMimic · G1 / H2 / A3 | 对应本体的 SuperMimic Ω-Steer，25 Hz | 同一本体的 SuperMimic Tracker，50 Hz | 对应本体的原生外观 |
-| SuperMimic · SIH2300 | SuperMimicSIH2300Joystick，25 Hz | SuperMimicSIH2300Tracker，50 Hz | SIH2300、UE4 或 UE5 |
+| Ω-Tracker · G1 / H2 / A3 | 对应本体的 Ω-Steer，25 Hz | 同一本体的 Ω-Tracker，50 Hz | 对应本体的原生外观 |
+| Ω-Tracker · SIH2300 | SIH2300 Ω-Steer，25 Hz | SIH2300 Ω-Tracker，50 Hz | SIH2300、UE4 或 UE5 |
 
 Ω-Steer 频率在这里指生成的参考轨迹帧率，不是重新调用规划器的频率。参考轨迹按 Tracker 的 50 Hz 时钟采样。UE4 和 UE5 是 SIH2300 的外观，不另选 Tracker，也不改变控制频率。
 
-SuperMimic Tracker 固定为 BONES 表现优选版本：G1 c45k、H2 c35k、A3 c30k、SIH2300 c35k（UE4/UE5 共用）。A3 由用户明确选择失败更少的 c30k。course 内按 validation 选 checkpoint，跨 course 选择参考了 BONES test；不把该 test 当作独立选择后评测。在线与离线读取同一清单，启动校验完整 SHA-256，未修改 Ω-Steer 或模型参数。[版本与四本体回放结果](docs/supermimic_bones_validation.md)。
+Ω-Tracker 固定为 BONES 表现优选版本：G1 c45k、H2 c35k、A3 c30k、SIH2300 c35k（UE4/UE5 共用）。A3 由用户明确选择失败更少的 c30k。course 内按 validation 选 checkpoint，跨 course 选择参考了 BONES test；不把该 test 当作独立选择后评测。在线与离线读取同一清单，启动校验完整 SHA-256，未修改 Ω-Steer 或模型参数。[版本与四本体回放结果](docs/tracker_bones_validation.md)。
 
 接入验收采用五层门禁：**Tracker 原生 plane 一致性 → Ω-Steer 独立验收 → Plane 物理闭环 → 场景接触对照 → 完整导航**。前两项可独立执行，后层不能覆盖前层失败。当前已实际运行前两项，第三层执行器受前置门禁约束，第四、五层尚未接入统一执行器；生产任务完成不等于这些门禁通过。入口与证据说明见 [分层验收](docs/layered_acceptance.md)。
 
 逐位一致性只适用于已验证的确定性运行时。旧 MJWarp 3.8 非确定性对照不能作为接入失败的证据；MJWarp 4.0 的接触/约束排序修复、GPU 重放结果与排序开销见 [deterministic 对照](docs/determinism_20261108.md)。修复在隔离环境验证，线上运行时尚未升级。
 
-两个工作流都以 200 Hz 在 GPU 上推进物理，每个 Tracker tick 执行四个子步。SONIC G1 和 SuperMimic 仅使用 MuJoCo Warp（MJWarp）执行 GPU 物理仿真。两者都向独立的 MJWarp 渲染进程提供物理姿态。策略频率按仿真时间计，实时性能取决于每秒墙钟时间实际完成的步数和画面数。[工作流与策略交付说明](docs/supermimic.md) · [MJWarp 后端与验收](docs/mjwarp_backend.md)
+两个工作流都以 200 Hz 在 GPU 上推进物理，每个 Tracker tick 执行四个子步。SONIC G1 和 Ω-Tracker 仅使用 MuJoCo Warp（MJWarp）执行 GPU 物理仿真。两者都向独立的 MJWarp 渲染进程提供物理姿态。策略频率按仿真时间计，实时性能取决于每秒墙钟时间实际完成的步数和画面数。[工作流与策略交付说明](docs/tracker.md) · [MJWarp 后端与验收](docs/mjwarp_backend.md)
 
 ## 部署与开发
 
@@ -43,7 +43,7 @@ bash deploy/start.sh
 curl -fsS http://127.0.0.1:7777/api/state
 ```
 
-启动后默认为暂停状态。`configs/scenes/` 定义场景初态，`configs/supermimic/` 绑定模型和本体，`configs/mjwarp-assets.json` 选择已准备的物理与渲染资产。部署脚本、解释器路径和端口见[部署说明](deploy/README.md)。
+启动后默认为暂停状态。`configs/scenes/` 定义场景初态，`configs/tracker/` 绑定模型和本体，`configs/mjwarp-assets.json` 选择已准备的物理与渲染资产。部署脚本、解释器路径和端口见[部署说明](deploy/README.md)。
 
 ## SDG 任务采集
 
@@ -59,10 +59,10 @@ OmegaSDG 统筹 task、LeRobot v2.1 导出和加载；Playground 的 `tools/sdg/
 | --- | --- |
 | SONIC G1 · Campus | MJWarp 下完成 90°/180° 转向和 2 m 手绘路线，终点误差约 0.11/0.29 m；双相机 1280×720 实测约 20 FPS，尚未达到 25 FPS。 |
 | SONIC G1 · Obstacle | MJWarp 下完成手绘、键盘和两种恢复；正式入口实测 24.98 FPS，实时倍率 0.999。 |
-| SuperMimic G1 · Campus / Obstacle | Campus 手绘路线终点误差约 0.10 m。Obstacle 完成 90° 和 180° 转向，两种恢复方式均可继续任务。一次短程运行约 24 FPS。 |
+| Ω-Tracker G1 · Campus / Obstacle | Campus 手绘路线终点误差约 0.10 m。Obstacle 完成 90° 和 180° 转向，两种恢复方式均可继续任务。一次短程运行约 24 FPS。 |
 | VibeObstacle 场景渲染 | 在 L20 实拍核对了混凝土地纹、START 透明贴花和树冠遮罩，覆盖头部前视、跟随和全场俯视。 |
-| SuperMimic A3 · Obstacle | 修复场景地面碰撞掩码后，Armed 版本在 4.22 s 仿真中前进约 1.08 m，未再穿过地面。 |
-| SuperMimic H2 / SIH2300 | H2 使用固定的候选 Ω-Steer 权重。两者的零速停稳仍待验收。 |
+| Ω-Tracker A3 · Obstacle | 修复场景地面碰撞掩码后，Armed 版本在 4.22 s 仿真中前进约 1.08 m，未再穿过地面。 |
+| Ω-Tracker H2 / SIH2300 | H2 使用固定的候选 Ω-Steer 权重。两者的零速停稳仍待验收。 |
 
 本地实测画面和状态记录位于 `artifacts/qc/l20-workbench/`。资产已准备和短程实测分别记录，完整外观与场景组合的运动质量仍需逐项验收。
 
@@ -70,7 +70,7 @@ OmegaSDG 统筹 task、LeRobot v2.1 导出和加载；Playground 的 `tools/sdg/
 
 Playground 可独立于 ProtoMotions 安装和运行。
 
-开发入口按职责划分：`tools/assets/` 构建离线资产，`tools/supermimic/` 负责运行与回放，`tools/qc/` 验证视频和渲染，`tests/` 按 control、maps、runtime、viewer、workbench 组织。运行 `python -m pytest tests` 和 `node --test tests/workbench/*.cjs`。场景使用发布包中的碰撞层，运行产物写入 Git 忽略的 `artifacts/`。仿真质量以实际物理状态和对应录像核查。[场景碰撞约定](docs/collision_layer.md)
+开发入口按职责划分：`tools/assets/` 构建离线资产，`tools/tracker/` 负责运行与回放，`tools/qc/` 验证视频和渲染，`tests/` 按 control、maps、runtime、viewer、workbench 组织。运行 `python -m pytest tests` 和 `node --test tests/workbench/*.cjs`。场景使用发布包中的碰撞层，运行产物写入 Git 忽略的 `artifacts/`。仿真质量以实际物理状态和对应录像核查。[场景碰撞约定](docs/collision_layer.md)
 
 开发和验证以 [MJWarp 后端说明](docs/mjwarp_backend.md) 与 [部署入口](deploy/README.md) 为准。
 

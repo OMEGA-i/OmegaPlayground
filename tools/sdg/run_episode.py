@@ -1,4 +1,4 @@
-"""Execute one physical SuperMimic task without the shared web workbench."""
+"""Execute one physical Ω-Tracker task without the shared web workbench."""
 import argparse
 import hashlib
 import json
@@ -18,12 +18,12 @@ from omega_playground.map.navigation import CampusNavigation
 from omega_playground.ops.scenes import SCENES
 from omega_playground.map.preview import inspect_path
 from omega_playground.policy.base import RobotBatchView
-from omega_playground.policy.supermimic.chunk import ProprioHistory
-from omega_playground.policy.supermimic.heading import HeadingFrame, place_from_proprio
-from omega_playground.policy.supermimic.live_client import JoystickClient
-from omega_playground.policy.supermimic.release import tracker_checkpoint
-from omega_playground.policy.supermimic.rollout import TrackingSession
-from omega_playground.policy.supermimic.provenance import runtime, file_identity, repository
+from omega_playground.policy.tracker.chunk import ProprioHistory
+from omega_playground.policy.tracker.heading import HeadingFrame, place_from_proprio
+from omega_playground.policy.tracker.live_client import SteerClient
+from omega_playground.policy.tracker.release import tracker_checkpoint
+from omega_playground.policy.tracker.rollout import TrackingSession
+from omega_playground.policy.tracker.provenance import runtime, file_identity, repository
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTACT_SHA = {'obstacle': '754213e8a512ddffb988202916a58f6b2e9257ef9c5671f711e3ba48a409a8af',
@@ -57,7 +57,7 @@ def collision_asset(task, shared):
     return path
 
 
-def record_task(task, output, cancellation=None, *, planner_factory=JoystickClient, session_factory=TrackingSession, navigation=None):
+def record_task(task, output, cancellation=None, *, planner_factory=SteerClient, session_factory=TrackingSession, navigation=None):
     cancellation = cancellation or Cancellation()
     import mujoco
     output.mkdir(parents=True, exist_ok=False)
@@ -65,8 +65,8 @@ def record_task(task, output, cancellation=None, *, planner_factory=JoystickClie
     robot, scene = task['embodiment'], task['scene']
     if robot not in ('g1', 'a3', 'h2', 'sih2300') or scene not in SCENES:
         raise ValueError('Unknown released embodiment or scene')
-    xml = (shared / 'joystick/assets/sih2300/robot.xml' if robot == 'sih2300'
-        else shared / 'supermimic/assets/robots' / robot / 'robot.xml')
+    xml = (shared / 'steer/assets/sih2300/robot.xml' if robot == 'sih2300'
+        else shared / 'tracker/assets/robots' / robot / 'robot.xml')
     contact = collision_asset(task, shared)
     nav = navigation if navigation is not None else CampusNavigation(ROOT / 'artifacts/maps' / SCENES[scene][1])
     route = np.asarray(task['route'], dtype=float)
@@ -94,7 +94,7 @@ def record_task(task, output, cancellation=None, *, planner_factory=JoystickClie
         raise ValueError('replan_control_steps must be a positive integer')
     np.random.seed(seed)
     torch.manual_seed(seed)
-    os.environ['OMEGA_SUPERMIMIC_CONTACTS'] = str(contact)
+    os.environ['OMEGA_TRACKER_CONTACTS'] = str(contact)
     planner = planner_factory(robot, xml)
     try:
         session = session_factory(robot, tracker_checkpoint(robot, shared), xml)
@@ -152,7 +152,7 @@ def record_task(task, output, cancellation=None, *, planner_factory=JoystickClie
             scene_from_tracker=scene_from_tracker.tolist(), episode_start_step=0, physics_hz=200, control_hz=50,
             camera_hz=25, seed=seed, versions=dict(playground=repository(ROOT)["commit"], tracker_sha256=session.checkpoint_sha256,
                 physics_runtime=runtime(),tracker_code=session.tracker_code,
-                joystick=planner.provenance,tracker_checkpoint=session.checkpoint_identity),
+                steer=planner.provenance,tracker_checkpoint=session.checkpoint_identity),
             status='running', recording_complete=False, recording_body_hz=50,
             body_pose_convention='tracker_world XYZ + quaternion xyzw',
             measured_heading=measured_heading,

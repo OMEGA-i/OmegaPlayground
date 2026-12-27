@@ -28,7 +28,7 @@ def package(inputs, destination, license_file, robot_assets):
             notices = {
                 "NOTICE": attribution.encode(),
                 "UNITREE-LICENSE": license_file.read_bytes(),
-                "ROBOT-LICENSE": (robot_assets/"joystick"/(body+"-LICENSE")).read_bytes(),
+                "ROBOT-LICENSE": (robot_assets/"steer"/(body+"-LICENSE")).read_bytes(),
             }
             if body == "a3":
                 notices["NOTICE"] += (robot_assets/"media/a3/source_NOTICE").read_bytes()
@@ -53,7 +53,7 @@ if __name__=="__main__":
         s=sub.add_parser(name);s.add_argument("inputs",type=Path);s.add_argument("destination",type=Path)
         if name=="package":
             s.add_argument("license",type=Path)
-            s.add_argument("--robot-assets", type=Path, default=LOCK.parents[3]/"Joystick/pages/public")
+            s.add_argument("--robot-assets", type=Path, default=LOCK.parents[4]/"OmegaSteer/pages/public")
     a=p.parse_args()
     if a.action=="package":package(a.inputs,a.destination,a.license,a.robot_assets)
     else:stage(a.inputs,a.destination)

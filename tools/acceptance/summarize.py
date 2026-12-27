@@ -6,13 +6,13 @@ from pathlib import Path
 import mujoco
 import numpy as np
 
-from joystick_reference import audit, dump, ROOT
+from steer_reference import audit, dump, ROOT
 from matrix import matrix
-from omega_playground.policy.supermimic.provenance import file_identity, repository
+from omega_playground.policy.tracker.provenance import file_identity, repository
 
 
 def summarize(root):
-    config=json.loads((ROOT/'configs/acceptance/supermimic.json').read_text())
+    config=json.loads((ROOT/'configs/acceptance/tracker.json').read_text())
     summary=[]
     for robot in config['embodiments']:
         folder=root/'layer2'/robot
@@ -45,7 +45,7 @@ def summarize(root):
         dump(tracker/'input-analysis.json',analysis)
         tr=json.loads((tracker/'result.json').read_text())
         summary.append(dict(robot=robot,tracker_status=tr['status'],root_difference_m=tr['max_root_difference_m'],
-            joystick_status=result['status'],joystick_cases=len(result['cases']),
+            steer_status=result['status'],steer_cases=len(result['cases']),
             max_anchor_joint_velocity_jump_rad_s=max(r['anchor_joint_velocity_error_rad_s'] for r in result['cases']),
             max_estimated_foot_penetration_m=max(r['estimated_foot_penetration_m'] or 0 for r in result['cases'])))
     dump(root/'summary.json',summary)

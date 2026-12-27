@@ -103,10 +103,10 @@ function syncMotion(force=false) {
   if (!value) return;
   const key=JSON.stringify([0,value]);
   if (force || (!motionEditing && key!==lastMotion)) {
-    el('sonic-mode').value=value.mode; el('sonic-speed').max=state.wbc_policy==='supermimic'?2:value.mode==='run'?3:2; el('sonic-speed').value=value.speed;
+    el('sonic-mode').value=value.mode; el('sonic-speed').max=state.wbc_policy==='tracker'?2:value.mode==='run'?3:2; el('sonic-speed').value=value.speed;
     lastMotion=key;
   }
-  el('locomotion-status').textContent=`当前 ${state.wbc_policy==='supermimic'?'':(value.mode==='run'?'Run · ':'Walk · ')}${value.speed.toFixed(2)} m/s`;
+  el('locomotion-status').textContent=`当前 ${state.wbc_policy==='tracker'?'':(value.mode==='run'?'Run · ':'Walk · ')}${value.speed.toFixed(2)} m/s`;
 }
 function syncCamera() {
   const value=state?.viewer;
@@ -123,7 +123,7 @@ function updateOptions() {
     el('wbc-policy').value=state.wbc_policy; syncAvatars(state.avatar);
     el('armed').value=String(!!state.armed); populationKey=key;
   }
-  el('team-summary').textContent=`当前：${state.wbc_policy==='supermimic'?'SuperMimic':'SONIC'} · ${embodimentOf(state.avatar).toUpperCase()}`;
+  el('team-summary').textContent=`当前：${state.wbc_policy==='tracker'?'Ω-Tracker':'SONIC'} · ${embodimentOf(state.avatar).toUpperCase()}`;
   el('pipeline-summary').textContent=`${state.control_mode==='manual'?'键盘':'FFPD Player'} → ${embodimentOf(state.avatar).toUpperCase()} Joystick → ${embodimentOf(state.avatar).toUpperCase()} Tracker${state.tracker_iterations?' · '+state.tracker_iterations/1000+'k':''}${['ue4','ue5'].includes(state.avatar)?' · 外观 '+state.avatar.toUpperCase():''}`;
   el('reset').textContent='原地恢复';
 }
@@ -146,8 +146,8 @@ function render() {
   const workflowChanged=el('wbc-policy').value!==state?.wbc_policy;
   el('workflow-apply').disabled=r.locked || rebuilding || !state?.paused || !workflowChanged;
   for (const id of ['embodiment','avatar','armed']) el(id).disabled ||= workflowChanged;
-  el('gait-label').hidden=state?.wbc_policy==='supermimic';
-  el('motion-help').textContent=(manual?'速度作为键盘前后移动的幅值；转向由 A / D 控制。':'速度作为自动循迹的目标；方向和转弯由 FFPD 控制。')+(state?.wbc_policy==='supermimic'?' SuperMimic 无独立步态输入。':'');
+  el('gait-label').hidden=state?.wbc_policy==='tracker';
+  el('motion-help').textContent=(manual?'速度作为键盘前后移动的幅值；转向由 A / D 控制。':'速度作为自动循迹的目标；方向和转弯由 FFPD 控制。')+(state?.wbc_policy==='tracker'?' Ω-Tracker 无独立步态输入。':'');
   if(bootstrap?.prepared_options){
     const armed=el('armed');
     for(const opt of armed.options) opt.disabled=!bootstrap.prepared_options.some(row=>row.avatar===el('avatar').value && String(row.armed)===opt.value);
@@ -348,7 +348,7 @@ function cameraChanged() {
 for (const id of ['camera','yaw','pitch','distance']) el(id).onchange=cameraChanged;
 (async()=>{
   try {
-    bootstrap=await request('/api/bootstrap'); el('wbc-policy').querySelector('[value="supermimic"]').disabled=false; el('scene').value=bootstrap.scene || ''; document.querySelector('.map-panel h1').textContent=el('scene').selectedOptions[0]?.text || '2D 地图';  bounds=bootstrap.map.bounds;
+    bootstrap=await request('/api/bootstrap'); el('wbc-policy').querySelector('[value="tracker"]').disabled=false; el('scene').value=bootstrap.scene || ''; document.querySelector('.map-panel h1').textContent=el('scene').selectedOptions[0]?.text || '2D 地图';  bounds=bootstrap.map.bounds;
 
     canvas.width=1200; canvas.height=Math.round(1200*(bounds[3]-bounds[1])/(bounds[2]-bounds[0])); fitMapViewport();
     const ego=el('ego-image');

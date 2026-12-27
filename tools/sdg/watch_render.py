@@ -90,7 +90,7 @@ def main():
                         rejected.add(execution)
                         print(json.dumps(dict(execution=str(execution), skipped='contact_qc_failed')), flush=True)
                         continue
-                visual_suffix = f'supermimic-{robot}-{scene}'
+                visual_suffix = f'tracker-{robot}-{scene}'
                 for key in list(_RENDER_CACHE):
                     if not key[0].endswith(visual_suffix):
                         _, viewer = _RENDER_CACHE.pop(key)

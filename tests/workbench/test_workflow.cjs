@@ -115,7 +115,7 @@ test('embodiments and skins follow the workflow and prepared bundles', () => {
   const {robotOptions}=require('../../src/omega_playground/ops/web/workflow.js');
   const prepared=['g1','a3','sih2300','ue4','ue5'].map(avatar=>({avatar}));
   assert.deepEqual(robotOptions('sonic',prepared).map(x=>x.avatar),['g1']);
-  const options=robotOptions('supermimic',prepared);
+  const options=robotOptions('tracker',prepared);
   assert.deepEqual(options.filter(x=>x.embodiment==='sih2300').map(x=>x.avatar),['sih2300','ue4','ue5']);
   assert.equal(options.some(x=>x.embodiment==='ue4'),false);
   assert.equal(options.some(x=>x.avatar==='h2'),false);

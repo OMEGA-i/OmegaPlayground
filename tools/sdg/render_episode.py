@@ -13,7 +13,7 @@ from scipy.spatial.transform import Rotation
 
 from omega_playground.viewer.mjwarp_live import MjWarpViewer
 from omega_playground.recording.execution import camera_samples
-from omega_playground.policy.supermimic.provenance import runtime, repository, file_identity
+from omega_playground.policy.tracker.provenance import runtime, repository, file_identity
 
 ROOT = Path(__file__).resolve().parents[2]
 _RENDER_CACHE = {}
@@ -43,7 +43,7 @@ def render(output, width=640, height=480, *, reuse=False, replay_stride=1):
     robot, scene = manifest['embodiment']['id'], manifest['scene']['id']
     if robot not in ('g1', 'a3', 'h2', 'sih2300') or scene not in ('campus', 'obstacle'):
         raise ValueError('Unknown released render profile')
-    visual = ROOT/'artifacts/mjwarp'/f'supermimic-{robot}-{scene}'
+    visual = ROOT/'artifacts/mjwarp'/f'tracker-{robot}-{scene}'
     meta = json.loads((visual/'asset.json').read_text())
     if meta['xml_sha256'] != manifest['embodiment']['model_sha256'] or meta['scene_sha256'] != manifest['scene']['sha256']:
         raise ValueError('Visual bundle differs from executed robot/scene')

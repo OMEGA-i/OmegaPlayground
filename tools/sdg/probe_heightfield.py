@@ -25,7 +25,7 @@ def main():
     scene = ET.parse(collision_asset(task, shared))
     if not scene.findall('asset/hfield'):
         raise ValueError('Scene contains no heightfields')
-    import supermimic.mjwarp as runtime
+    import omega_tracker.mjwarp as runtime
     original = runtime.stage_physx_asset
 
     def stage(source, destination):

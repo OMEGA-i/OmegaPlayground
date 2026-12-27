@@ -23,11 +23,6 @@ export function mountLive(root) {
   const name = (id) => names[id] || t("Point ", "点位 ") + id.split("-")[1];
   const status = (s) => (get("status-live").textContent = s);
   function availability() {
-    if (!navigator.gpu)
-      return t(
-        "This device cannot run WebGPU. Switch to the recorded patrol.",
-        "此设备无法使用 WebGPU，可切换到巡检回放。",
-      );
     if (!root.dataset.manifest)
       return t(
         "Live weights are unavailable here. Recorded patrols are available.",
@@ -35,11 +30,22 @@ export function mountLive(root) {
       );
     return "";
   }
+  function getLiveEyeEl() {
+    return episode.querySelector("[data-eye]");
+  }
+  function getPosterEl() {
+    return episode.querySelector("[data-poster]");
+  }
+  function getSimTimeEl() {
+    return episode.querySelector("[data-sim-time]");
+  }
   function resetView() {
     get("measured").setAttribute("points", "");
     get("robot-marker").setAttribute("transform", "translate(54 194)");
-    get("sim-time").textContent = "0.00 s";
-    get("poster").hidden = false;
+    const st = getSimTimeEl();
+    if (st) st.textContent = "0.00 s";
+    const pst = getPosterEl();
+    if (pst) pst.hidden = false;
   }
   function paintPlan() {
     const route = plan(stops, layout);
@@ -68,8 +74,8 @@ export function mountLive(root) {
           g.setAttribute("transform", "translate(" + point(x, y) + ")");
           g.setAttribute("class", "free-pin");
           c.setAttribute("r", "7");
-          c.setAttribute("fill", "#335fb6");
-          c.setAttribute("stroke", "white");
+          c.setAttribute("fill", "#64efd2");
+          c.setAttribute("stroke", "#0a1626");
           label.setAttribute("y", "20");
           label.textContent = name(id);
           g.append(c, label);
@@ -81,8 +87,7 @@ export function mountLive(root) {
       !stops.length ||
       !!active ||
       !route ||
-      !root.dataset.manifest ||
-      !navigator.gpu;
+      !root.dataset.manifest;
     stop.hidden = !active;
   }
   function edit(node) {
@@ -175,8 +180,8 @@ export function mountLive(root) {
     active?.abort();
     root.dataset.manifest=root.dataset[body.value] || "";
     resetView();
-    get("poster").src=body.value==="a3"?"/OmegaPlayground/inspection/a3-start.webp":"/OmegaPlayground/inspection/start.webp";
-    get("poster").style.left=get("live-angle").value==="eye"?"-100%":"0";
+    const pst = getPosterEl();
+    if (pst) pst.src=body.value==="a3"?"/OmegaPlayground/inspection/a3-start.webp":"/OmegaPlayground/inspection/start.webp";
     if(open)status(availability()||t("Route ready at dock.","路线已保留，从充电区出发。"));
     paintPlan();
     if (openFromLink) {
@@ -184,7 +189,6 @@ export function mountLive(root) {
       changeMode(true);
     }
   }
-  get("live-angle").onchange=()=>get("poster").style.left=get("live-angle").value==="eye"?"-100%":"0";
   body.addEventListener("change", syncBody);
   customElements.whenDefined("omega-model-switch").then(syncBody);
   // Initial body selection from a direct URL can be applied by the replay module.
@@ -215,7 +219,9 @@ export function mountLive(root) {
     active = controller;
     const route = plan(stops, layout),
       trail = [],
-      editorCanvas = get("eye");
+      worldTrail = [],
+      plannedXY = [[0, 0], ...route.map((r) => [Number(r[1]), Number(r[2])])],
+      editorCanvas = getLiveEyeEl();
     let sim,
       eye,
       releaseAfterRun = false;
@@ -241,8 +247,11 @@ export function mountLive(root) {
         lastNotice = "";
       while (true) {
         signal.throwIfAborted();
+        worldTrail.push(s.xy);
+        eye.setTrails?.(worldTrail, plannedXY);
         eye.draw(s,get("live-angle").value);
-        get("poster").hidden = true;
+        const pst = getPosterEl();
+        if (pst) pst.hidden = true;
         const xy = point(...s.xy);
         trail.push(xy.map((n) => n.toFixed(2)).join(","));
         get("measured").setAttribute("points", trail.join(" "));
@@ -250,7 +259,8 @@ export function mountLive(root) {
           "transform",
           "translate(" + xy + ") rotate(" + (-s.yaw * 180) / Math.PI + ")",
         );
-        get("sim-time").textContent = s.time.toFixed(2) + " s";
+        const st = getSimTimeEl();
+        if (st) st.textContent = s.time.toFixed(2) + " s";
         if (s.end) {
           status(
             s.end === "returned"
@@ -305,8 +315,9 @@ export function mountLive(root) {
       }
     } finally {
       // Preserve the final camera frame after releasing its renderer.
-      if (eye && open && get("poster").hidden) {
-        const canvas = get("eye"),
+      const pst = getPosterEl();
+      if (eye && open && pst && pst.hidden) {
+        const canvas = getLiveEyeEl(),
           still = document.createElement("canvas");
         still.width = canvas.width;
         still.height = canvas.height;

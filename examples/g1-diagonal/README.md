@@ -7,10 +7,10 @@ uv sync --frozen --python 3.11
 uv run --frozen omega-playground --help
 ```
 
-On a CUDA host, first generate `reference25/custom_single.npz` with the paired Ω-Steer example. Use the Ω-Steer interpreter for MuJoCo, NumPy and the 25→50 Hz conversion. The separate tracker environment must provide the pinned SuperMimic runtime, PyTorch, CUDA, MuJoCo and MJWarp. Provide the local G1 XML/meshes and released 45,000-step tracker. The runtime verifies checkpoint hash, iteration, XML and joint names.
+On a CUDA host, first generate `reference25/custom_single.npz` with the paired Ω-Steer example. Use the Ω-Steer interpreter for MuJoCo, NumPy and the 25→50 Hz conversion. The separate tracker environment must provide the pinned Ω-Tracker runtime, PyTorch, CUDA, MuJoCo and MJWarp. Provide the local G1 XML/meshes and released 45,000-step tracker. The runtime verifies checkpoint hash, iteration, XML and joint names.
 
 ```sh
-PYTHONPATH="$PWD/src" "$JOYSTICK_PYTHON" examples/g1-diagonal/replay.py \
+PYTHONPATH="$PWD/src" "$STEER_PYTHON" examples/g1-diagonal/replay.py \
   --reference "$RUN_DIR/reference25/custom_single.npz" --xml "$G1_XML" \
   --checkpoint "$G1_TRACKER" --tracker-python "$TRACKER_PYTHON" \
   --tracker-repo "$TRACKER_REPO" --output "$RUN_DIR/physics"

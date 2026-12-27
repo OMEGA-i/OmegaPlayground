@@ -1,4 +1,4 @@
-"""Render saved Joystick references as FK animation, explicitly not physics."""
+"""Render saved Ω-Steer references as FK animation, explicitly not physics."""
 import argparse
 import json
 from pathlib import Path

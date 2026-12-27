@@ -12,7 +12,7 @@ import mujoco
 import numpy as np
 
 from run_episode import record_task, sha
-from omega_playground.policy.supermimic.rollout import TrackingSession
+from omega_playground.policy.tracker.rollout import TrackingSession
 from omega_playground.recording.execution import Cancellation
 
 
@@ -58,7 +58,7 @@ def main():
                 report = dict(phase='physical_standing_initialization', excluded_from_dataset=True,
                     recording_body_hz=50, control_steps=len(positions)-1,
                     embodiment=dict(id=task['embodiment']),
-                    scene=dict(id=task['scene'], physical_collision_sha256=sha(Path(os.environ['OMEGA_SUPERMIMIC_CONTACTS']))))
+                    scene=dict(id=task['scene'], physical_collision_sha256=sha(Path(os.environ['OMEGA_TRACKER_CONTACTS']))))
                 (destination/'manifest.json').write_text(json.dumps(report, indent=2)+'\n')
             return clip
 

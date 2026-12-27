@@ -1,4 +1,4 @@
-"""Run independent Tracker/Joystick gates and publish the five-layer acceptance matrix."""
+"""Run independent Tracker/Ω-Steer gates and publish the five-layer acceptance matrix."""
 import argparse
 import json
 from pathlib import Path
@@ -14,12 +14,12 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--robots',nargs='+',default=['g1','a3','h2','sih2300'])
-    p.add_argument('--stages',nargs='+',choices=['tracker','joystick','plane','render'],default=['tracker','joystick','plane'])
+    p.add_argument('--stages',nargs='+',choices=['tracker','steer','plane','render'],default=['tracker','steer','plane'])
     p.add_argument('--render-python',default=sys.executable)
     args=p.parse_args();args.output.mkdir(parents=True,exist_ok=True)
     for stage in args.stages:
         for robot in args.robots:
-            folder=args.output/({'joystick':'layer2','plane':'layer3'}.get(stage,'layer1'))/robot
+            folder=args.output/({'steer':'layer2','plane':'layer3'}.get(stage,'layer1'))/robot
             if stage=='render':
                 if not (folder/'result.json').exists():continue
                 command=[args.render_python,str(Path(__file__).with_name('render_plane.py')),str(folder)]
@@ -27,7 +27,7 @@ def main():
                 if folder.exists():
                     raise FileExistsError(f'Refusing to overwrite evidence: {folder}')
                 command=([sys.executable,str(Path(__file__).with_name('plane_loop.py')),'--robot',robot,'--root',str(args.output)]
-                    if stage=='plane' else [sys.executable,str(Path(__file__).with_name('tracker_plane.py' if stage=='tracker' else 'joystick_reference.py')),
+                    if stage=='plane' else [sys.executable,str(Path(__file__).with_name('tracker_plane.py' if stage=='tracker' else 'steer_reference.py')),
                     '--robot',robot,'--output',str(folder)])
             log=args.output/f'{stage}-{robot}.log'
             with log.open('w') as f:

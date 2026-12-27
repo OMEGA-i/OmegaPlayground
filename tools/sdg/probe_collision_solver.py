@@ -19,7 +19,7 @@ def main():
         raise ValueError('Task must declare diagnostic_physics_options.nativeccd=false')
     if 'probes' not in args.output.parts or 'raw' in args.output.parts:
         raise ValueError('Solver diagnostics must be isolated in probes, outside raw production')
-    import supermimic.mjwarp as runtime
+    import omega_tracker.mjwarp as runtime
     original = runtime.build_model
 
     def diagnostic_model(cfg, names, scene_xml=None):

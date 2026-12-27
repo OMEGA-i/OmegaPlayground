@@ -11,8 +11,8 @@ import time
 import numpy as np
 import torch
 
-from omega_playground.policy.supermimic.batched import BatchedTrackingSession
-from omega_playground.policy.supermimic.release import tracker_checkpoint
+from omega_playground.policy.tracker.batched import BatchedTrackingSession
+from omega_playground.policy.tracker.release import tracker_checkpoint
 
 
 def main():
@@ -24,10 +24,10 @@ def main():
     manifest = json.loads((args.execution/'manifest.json').read_text())
     robot, scene = manifest['embodiment']['id'], manifest['scene']['id']
     shared = Path(os.environ.get('OMEGA_SHARED_ROOT', Path.home()/'omega-assets'))
-    xml = (shared/'joystick/assets/sih2300/robot.xml' if robot == 'sih2300'
-           else shared/'supermimic/assets/robots'/robot/'robot.xml')
+    xml = (shared/'steer/assets/sih2300/robot.xml' if robot == 'sih2300'
+           else shared/'tracker/assets/robots'/robot/'robot.xml')
     root = Path(__file__).resolve().parents[2]
-    os.environ['OMEGA_SUPERMIMIC_CONTACTS'] = str(root.parent/f'{scene}-full-contacts-v2.xml')
+    os.environ['OMEGA_TRACKER_CONTACTS'] = str(root.parent/f'{scene}-full-contacts-v2.xml')
     with np.load(args.execution/'chunk-000000/reference.npz', allow_pickle=False) as data:
         reference = {key: data[key].copy() for key in data.files}
     start = time.perf_counter()
@@ -53,7 +53,7 @@ def main():
                   simulated_seconds_per_wall_second=args.num_envs*steps/50/elapsed,
                   finite=bool(torch.isfinite(state).all()), tracking_warnings=warnings.cpu().tolist(),
                   peak_gpu_memory_bytes=torch.cuda.max_memory_allocated(),
-                  scope='Tracker+physics only; excludes Joystick, recording, rendering and export')
+                  scope='Tracker+physics only; excludes Ω-Steer, recording, rendering and export')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2)+'\n')
     print(json.dumps(result), flush=True)

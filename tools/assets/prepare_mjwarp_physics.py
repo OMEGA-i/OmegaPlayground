@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 
 import mujoco
 import numpy as np
-from bake_supermimic_contacts import bake
+from bake_tracker_contacts import bake
 
 from omega_playground.policy.package import load
 from omega_playground.scene.package import load as load_scene

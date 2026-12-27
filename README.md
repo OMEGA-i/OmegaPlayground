@@ -1,6 +1,6 @@
 # Ω-Playground
 
-[Interactive demo](https://omega-i.github.io/OmegaPlayground/) · [Report 07](https://omega-i.github.io/en/blog/simulation-data/) · [中文报告](https://omega-i.github.io/zh/blog/simulation-data/) · [Releases](https://github.com/OMEGA-i/OmegaPlayground/releases)
+[Interactive demo](https://omega-i.github.io/OmegaPlayground/) · [Report 07](https://omega-i.github.io/en/reports/omega-playground/) · [中文报告](https://omega-i.github.io/zh/reports/omega-playground/) · [Releases](https://github.com/OMEGA-i/OmegaPlayground/releases)
 
 Plan a warehouse patrol, follow the humanoid through its onboard camera and inspect the route it actually walked. The replay links camera, depth and telemetry to one clock.
 

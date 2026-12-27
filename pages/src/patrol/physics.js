@@ -24,8 +24,14 @@ async function fetchAsset(url, signal) {
   return r;
 }
 export async function loadCourse(manifest, signal) {
-  if (!navigator.gpu || !(await navigator.gpu.requestAdapter()))
-    throw Error("WebGPU");
+  let hasWebGpu = false;
+  if (typeof navigator !== "undefined" && navigator.gpu) {
+    try {
+      hasWebGpu = Boolean(await navigator.gpu.requestAdapter());
+    } catch {
+      hasWebGpu = false;
+    }
+  }
   const base = new URL(manifest, location.href);
   const cfg = await (await fetchAsset(base, signal)).json();
   const asset = (name) => fetchAsset(new URL(cfg[name], base), signal);
@@ -41,14 +47,30 @@ export async function loadCourse(manifest, signal) {
   ort.env.wasm.wasmPaths = { wasm: new URL(ortWasm, location.href).href };
   const model = mj.MjModel.from_xml_string(xml);
   try {
-    const net = await ort.InferenceSession.create(actor, {
-      executionProviders: ["webgpu"],
-    });
+    let net;
+    let provider = "WASM · CPU";
+    if (hasWebGpu) {
+      try {
+        net = await ort.InferenceSession.create(actor, {
+          executionProviders: ["webgpu"],
+        });
+        provider = "WebGPU";
+      } catch {
+        net = null;
+      }
+    }
+    if (!net) {
+      net = await ort.InferenceSession.create(actor, {
+        executionProviders: ["wasm"],
+      });
+      provider = "WASM · CPU";
+    }
     return {
       cfg,
       mj,
       model,
       net,
+      provider,
       gait: new Float32Array(gait),
       async dispose() {
         model.delete();

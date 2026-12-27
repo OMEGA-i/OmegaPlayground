@@ -17,7 +17,7 @@ def render(source, output):
     if manifest['status'] not in ('complete', 'failed', 'aborted') or manifest.get('execution_error'):
         raise ValueError('A sealed execution without capture errors is required')
     robot, scene = manifest['embodiment']['id'], manifest['scene']['id']
-    visual = ROOT / 'artifacts/mjwarp' / f'supermimic-{robot}-{scene}'
+    visual = ROOT / 'artifacts/mjwarp' / f'tracker-{robot}-{scene}'
     meta = json.loads((visual / 'asset.json').read_text())
     if (meta['xml_sha256'] != manifest['embodiment']['model_sha256']
             or meta['scene_sha256'] != manifest['scene']['sha256']):

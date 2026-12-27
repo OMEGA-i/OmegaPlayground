@@ -1,8 +1,8 @@
-# SuperMimic layered integration acceptance
+# Ω-Tracker layered integration acceptance
 
 This acceptance suite is separate from production qualification. A successful
 navigation episode, `done=false`, or an SDG quota cannot replace an upstream gate.
-Configuration: `configs/acceptance/supermimic.json`.
+Configuration: `configs/acceptance/tracker.json`.
 
 First measured results and videos: [2026-11-08 report](acceptance_20261108.md).
 
@@ -35,7 +35,7 @@ From the Playground checkout on a GPU host, with the released shared assets:
 CUDA_VISIBLE_DEVICES=1 PYTHONPATH=src \
   ../OmegaTracker/.venv/bin/python tools/acceptance/run.py \
   --output $OMEGA_SHARED_ROOT/playground/results/acceptance-RUN \
-  --stages tracker joystick
+  --stages tracker steer
 
 CUDA_VISIBLE_DEVICES=1 PYTHONPATH=src \
   ../venvs/pg-mjwarp-clean-001/bin/python tools/acceptance/run.py \
@@ -79,7 +79,7 @@ light to a separate model and replays the saved physical body transforms.
 
 ## Gate 2 methodology and limits
 
-`joystick_reference.py` loads pinned Ω-Steer and codec releases via the production
+`steer_reference.py` loads pinned Ω-Steer and codec releases via the production
 client. It covers three seeds, two initial motion windows, and successive stand,
 walk, speed change, stop, left/right/reverse and stop commands. Every initial
 history is explicitly labelled offline motion; later histories are synthesized

@@ -20,7 +20,7 @@ test("A3 route editor works with keyboard and retains recorded playback without 
   await expect(editor.locator("[data-order]")).toHaveText(
     "Dock → Inventory → Dock",
   );
-  await expect(editor.locator("[data-start-live]")).toBeDisabled();
+  await expect(editor.locator("[data-start-live]")).toBeEnabled();
   await page.locator("[data-recorded]").click();
   await expect(page.locator("[data-episode] video")).toBeVisible();
   await page

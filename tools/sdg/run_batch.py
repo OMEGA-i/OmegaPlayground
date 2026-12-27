@@ -15,9 +15,9 @@ import mujoco
 from run_episode import record_task, collision_asset
 from omega_playground.map.navigation import CampusNavigation
 from omega_playground.ops.scenes import SCENES
-from omega_playground.policy.supermimic.batched import BatchedTrackingSession
-from omega_playground.policy.supermimic.live_client import JoystickClient
-from omega_playground.policy.supermimic.release import tracker_checkpoint
+from omega_playground.policy.tracker.batched import BatchedTrackingSession
+from omega_playground.policy.tracker.live_client import SteerClient
+from omega_playground.policy.tracker.release import tracker_checkpoint
 from omega_playground.recording.execution import Cancellation
 
 
@@ -99,16 +99,16 @@ def main():
     robot, scene = task['embodiment'], task['scene']
     root = Path(__file__).resolve().parents[2]
     shared = Path(os.environ.get('OMEGA_SHARED_ROOT', Path.home()/'omega-assets'))
-    xml = (shared/'joystick/assets/sih2300/robot.xml' if robot == 'sih2300'
-           else shared/'supermimic/assets/robots'/robot/'robot.xml')
+    xml = (shared/'steer/assets/sih2300/robot.xml' if robot == 'sih2300'
+           else shared/'tracker/assets/robots'/robot/'robot.xml')
     contact = collision_asset(task, shared)
-    os.environ['OMEGA_SUPERMIMIC_CONTACTS'] = str(contact)
+    os.environ['OMEGA_TRACKER_CONTACTS'] = str(contact)
     navigation = CampusNavigation(root/'artifacts/maps'/SCENES[scene][1])
     started = time.perf_counter()
     session = BatchedTrackingSession(robot, tracker_checkpoint(robot, shared), xml, args.num_envs)
     session.model_path = args.output/'physics.mjb'
     mujoco.mj_saveModel(session.env.cpu_model, str(session.model_path), None)
-    client = JoystickClient(robot, xml)
+    client = SteerClient(robot, xml)
     recorders, results, requests = {}, {}, {}
     with Cancellation().installed() as cancellation:
         try:
@@ -176,7 +176,7 @@ def main():
                     simulation_recording_throughput=seconds/duration,
                     end_to_end_capture_throughput=seconds/(time.perf_counter()-started),
                     successful_episodes=sum(r['status']=='complete' for r in results.values()),
-                    scope='Closed-loop Joystick+batched Tracker+physics+recording; RGB-D/export pending')
+                    scope='Closed-loop Ω-Steer+batched Tracker+physics+recording; RGB-D/export pending')
                 temporary = args.output/'batch.tmp'
                 temporary.write_text(json.dumps(report, indent=2)+'\n')
                 temporary.replace(args.output/'batch.json')

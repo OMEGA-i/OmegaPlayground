@@ -6,10 +6,10 @@ import os
 import threading
 from urllib.request import urlopen
 
-PORTS={'sonic':18782,'supermimic':18783}
+PORTS={'sonic':18782,'tracker':18783}
 selected=os.environ.get('OMEGA_WORKFLOW', 'sonic')
 if selected not in PORTS:
-    raise ValueError('OMEGA_WORKFLOW must be sonic or supermimic')
+    raise ValueError('OMEGA_WORKFLOW must be sonic or tracker')
 lock=threading.Lock()
 
 def fetch(policy,path):

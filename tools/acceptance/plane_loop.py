@@ -1,4 +1,4 @@
-"""Gated native-plane Joystick/Tracker command suite, with actual-state replanning."""
+"""Gated native-plane Ω-Steer/Tracker command suite, with actual-state replanning."""
 import argparse
 import json
 import math
@@ -10,11 +10,11 @@ import torch
 from scipy.spatial.transform import Rotation
 
 from tracker_plane import ROOT, Trace, dump
-from omega_playground.policy.supermimic.rollout import TrackingSession
-from omega_playground.policy.supermimic.release import tracker_checkpoint
-from omega_playground.policy.supermimic.live_client import JoystickClient
-from omega_playground.policy.supermimic.chunk import ProprioHistory
-from omega_playground.policy.supermimic.heading import place_from_proprio
+from omega_playground.policy.tracker.rollout import TrackingSession
+from omega_playground.policy.tracker.release import tracker_checkpoint
+from omega_playground.policy.tracker.live_client import SteerClient
+from omega_playground.policy.tracker.chunk import ProprioHistory
+from omega_playground.policy.tracker.heading import place_from_proprio
 
 
 @torch.inference_mode()
@@ -28,11 +28,11 @@ def run(robot,root,shared,diagnostic=False):
     if not diagnostic and any(v!='passed' for v in prerequisites.values()):
         dump(output/'result.json',dict(robot=robot,layer=3,status='blocked_prerequisites',prerequisites=prerequisites))
         return
-    cfg=json.loads((ROOT/'configs/acceptance/supermimic.json').read_text())['layer3']
-    xml=shared/('joystick/assets/sih2300/robot.xml' if robot=='sih2300' else f'supermimic/assets/robots/{robot}/robot.xml')
-    os.environ.pop('OMEGA_SUPERMIMIC_CONTACTS',None)
+    cfg=json.loads((ROOT/'configs/acceptance/tracker.json').read_text())['layer3']
+    xml=shared/('steer/assets/sih2300/robot.xml' if robot=='sih2300' else f'tracker/assets/robots/{robot}/robot.xml')
+    os.environ.pop('OMEGA_TRACKER_CONTACTS',None)
     session=TrackingSession(robot,tracker_checkpoint(robot,shared),xml)
-    planner=JoystickClient(robot,xml)
+    planner=SteerClient(robot,xml)
     with np.load(root/'layer1'/robot/'reference50.npz') as archive:base={k:archive[k].copy() for k in archive.files}
     summaries=[]
     try:
@@ -87,7 +87,7 @@ def run(robot,root,shared,diagnostic=False):
                     summaries.append(dict(case=case.name,steps=tick,failed=failed))
     finally:planner.close()
     dump(output/'result.json',dict(robot=robot,layer=3,status='diagnostic_only' if diagnostic else 'requires_contact_and_response_review',
-        prerequisites=prerequisites,cases=summaries,joystick=planner.provenance,tracker=session.checkpoint_identity,
+        prerequisites=prerequisites,cases=summaries,steer=planner.provenance,tracker=session.checkpoint_identity,
         tracker_code=session.tracker_code,scene='native_analytic_plane',measured_heading=False))
 
 

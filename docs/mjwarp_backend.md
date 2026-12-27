@@ -1,7 +1,7 @@
 # GPU MJWarp backend
 
 The L20 workbench uses MJWarp for both active workflows. SONIC uses
-`MJWarpWorld`; SuperMimic retains its release-owned MJWarp runtime. Physics runs
+`MJWarpWorld`; Ω-Tracker retains its release-owned MJWarp runtime. Physics runs
 on CUDA only. The native world integrates four 5 ms substeps in one CUDA graph
 per 50 Hz Tracker tick. Player and Ω-Steer scheduling remain unchanged.
 
@@ -50,7 +50,7 @@ checksums and loads the MJB; it does not convert USD or mount equipment.
 Warp kernel compilation still takes time; it is not asset conversion.
 
 The local workbench listens on the configured nginx port (default 7777).
-SONIC worker is `18782`, SuperMimic `18783`, selector `18784`.
+SONIC worker is `18782`, Ω-Tracker `18783`, selector `18784`.
 `serve` and `run` execute GPU MJWarp. For Campus bridge map baking, pass
 `--physics-asset artifacts/mjwarp-physics/g1-campus` to `bake-map` so the
 height queries use the prepared collision meshes. The SONIC launcher enables

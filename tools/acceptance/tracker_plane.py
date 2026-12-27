@@ -12,9 +12,9 @@ import mujoco
 import numpy as np
 import torch
 
-from omega_playground.policy.supermimic.rollout import TrackingSession
-from omega_playground.policy.supermimic.release import tracker_checkpoint
-from omega_playground.policy.supermimic.provenance import file_identity, repository, runtime
+from omega_playground.policy.tracker.rollout import TrackingSession
+from omega_playground.policy.tracker.release import tracker_checkpoint
+from omega_playground.policy.tracker.provenance import file_identity, repository, runtime
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -88,11 +88,11 @@ def run(robot, output, shared, config, native_control=False, deterministic=False
     if warp_deterministic:
         # Set before importing modules which define Warp kernels.
         wp.config.deterministic = wp.DeterministicMode.RUN_TO_RUN
-    from supermimic.core import Actor, Layout
-    from supermimic.data import Motions
-    from supermimic.evaluation_schema import prepare_evaluation_motions
-    from supermimic.mjwarp import MJWarp
-    import supermimic.evaluate as evaluator
+    from omega_tracker.core import Actor, Layout
+    from omega_tracker.data import Motions
+    from omega_tracker.evaluation_schema import prepare_evaluation_motions
+    from omega_tracker.mjwarp import MJWarp
+    import omega_tracker.evaluate as evaluator
     import mujoco_warp as mw
     if deterministic:
         if not hasattr(mw,'DeterminismType'):
@@ -106,11 +106,11 @@ def run(robot, output, shared, config, native_control=False, deterministic=False
             return model
         mw.put_model=deterministic_model
     settings = config['layer1']
-    os.environ.pop('OMEGA_SUPERMIMIC_CONTACTS', None)
+    os.environ.pop('OMEGA_TRACKER_CONTACTS', None)
     torch.manual_seed(7)
     checkpoint = tracker_checkpoint(robot, shared)
-    xml = shared/('joystick/assets/sih2300/robot.xml' if robot == 'sih2300'
-                  else f'supermimic/assets/robots/{robot}/robot.xml')
+    xml = shared/('steer/assets/sih2300/robot.xml' if robot == 'sih2300'
+                  else f'tracker/assets/robots/{robot}/robot.xml')
     session = TrackingSession(robot, checkpoint, xml)
     ck = torch.load(checkpoint, map_location='cpu', mmap=True, weights_only=False)
     motion = shared/f'datasets/lafan/motions/{robot}/{settings["motion"]}/motion.npz'
@@ -141,7 +141,7 @@ def run(robot, output, shared, config, native_control=False, deterministic=False
     models = []
     for env in (native,session.env):
         m = env.cpu_model
-        gid = mujoco.mj_name2id(m,mujoco.mjtObj.mjOBJ_GEOM,'supermimic_ground')
+        gid = mujoco.mj_name2id(m,mujoco.mjtObj.mjOBJ_GEOM,'omega_tracker_ground')
         if gid < 0 or m.geom_type[gid] != mujoco.mjtGeom.mjGEOM_PLANE:
             raise ValueError('Native analytic plane required')
         models.append(dict(plane_geom_id=gid, plane_type=int(m.geom_type[gid]),
@@ -222,7 +222,7 @@ if __name__ == '__main__':
     p.add_argument('--robot',required=True)
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--shared',type=Path,default=Path.home()/'omega-assets')
-    p.add_argument('--config',type=Path,default=ROOT/'configs/acceptance/supermimic.json')
+    p.add_argument('--config',type=Path,default=ROOT/'configs/acceptance/tracker.json')
     p.add_argument('--native-control',action='store_true')
     p.add_argument('--deterministic',action='store_true')
     p.add_argument('--warp-deterministic',action='store_true',

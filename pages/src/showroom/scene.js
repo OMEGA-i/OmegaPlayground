@@ -1,24 +1,44 @@
-// The furnishing module is the original Joystick web/obstacles.js at 4664a0d.
 import * as THREE from 'three';
 import { addObstacles } from './obstacles.js';
+
 export const dockWorld = [0, 0];
-export function showroom(scene, patrol = false) {
-  scene.background = new THREE.Color('#f5f5f7');
-  scene.fog = new THREE.Fog('#f5f5f7',15,40);
-  scene.add(new THREE.HemisphereLight(0xffffff,0x94949b,2.4));
-  const light = new THREE.DirectionalLight(0xffffff,3);
-  light.position.set(3,-4,8);
-  scene.add(light);
-  const group=addObstacles(scene);
-  const grid=new THREE.GridHelper(40,80,0xc0c3c8,0xe0e2e6);
-  grid.rotation.x=Math.PI/2;
+
+export function showroom(scene, patrol = false, studioOnly = false) {
+  scene.background = new THREE.Color(0x132030);
+  scene.fog = new THREE.FogExp2(0x152336, studioOnly ? 0.048 : 0.024);
+
+  const hemi = new THREE.HemisphereLight(0xdff2ff, 0x24374d, 0.78);
+  scene.add(hemi);
+
+  const key = new THREE.DirectionalLight(0xfff3dc, 2.45);
+  key.position.set(3.5, -4.5, 8.5);
+  scene.add(key);
+
+  const rim = new THREE.DirectionalLight(0x6ad6ff, 2.85);
+  rim.position.set(-4.5, 3.8, 3.6);
+  scene.add(rim);
+
+  const group = addObstacles(scene, { studioOnly });
+  const grid = new THREE.GridHelper(48, 96, 0x7cb6dc, 0x415e78);
+  grid.rotation.x = Math.PI / 2;
+  grid.position.z = 0.0015;
+  if (Array.isArray(grid.material)) {
+    grid.material.forEach((m, idx) => {
+      m.transparent = true;
+      m.opacity = idx === 0 ? 0.28 : 0.17;
+    });
+  } else {
+    grid.material.transparent = true;
+    grid.material.opacity = 0.22;
+  }
   group.add(grid);
-  if(patrol){
-    group.rotation.z=Math.PI;
-    group.position.set(...dockWorld,0);
-    light.position.set(dockWorld[0]-3,dockWorld[1]+4,8);
-    light.target.position.set(...dockWorld,0);
-    scene.add(light.target);
+
+  if (patrol) {
+    group.rotation.z = Math.PI;
+    group.position.set(...dockWorld, 0);
+    key.position.set(dockWorld[0] - 3.5, dockWorld[1] + 4.5, 8.5);
+    key.target.position.set(...dockWorld, 0);
+    scene.add(key.target);
   }
   return group;
 }

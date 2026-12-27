@@ -17,7 +17,7 @@ def main():
     parser.add_argument('--scene', type=Path, required=True)
     robot = parser.add_mutually_exclusive_group(required=True)
     robot.add_argument('--package', type=Path)
-    robot.add_argument('--supermimic-xml', type=Path)
+    robot.add_argument('--tracker-xml', type=Path)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--armed', action='store_true')
     parser.add_argument('--agents', type=int, choices=range(1, 10), default=1)
@@ -25,8 +25,8 @@ def main():
     scene = load_scene(args.scene)
     package = load(args.package) if args.package else None
     if not package and args.agents != 1:
-        parser.error('SuperMimic visual bundles use one native robot')
-    xml = package.asset_path if package else args.supermimic_xml
+        parser.error('Ω-Tracker visual bundles use one native robot')
+    xml = package.asset_path if package else args.tracker_xml
     args.output.mkdir(parents=True, exist_ok=False)
     spec = mujoco.MjSpec.from_file(str(xml))
     # Visual-only artifact: no contacts are computed here. MJWarp rejects
@@ -63,7 +63,7 @@ def main():
         from omega_playground.viewer.mjwarp_armed import add_equipment
         if package:armed = add_equipment(spec, package, args.agents)
         else:
-            from omega_playground.policy.supermimic.native_armed import bake
+            from omega_playground.policy.tracker.native_armed import bake
             armed=bake(spec,original)
         body_names.extend(armed['body_names'])
     model = spec.compile()
@@ -76,7 +76,7 @@ def main():
                   policy_body_names=list(package.body_names) if package else physical_names,
                   policy_sha256=package.sha256sum() if package else None, entry='visual.mjb')
     if not package:
-        report.update(schema='omega.supermimic-visual/1', xml_sha256=hashlib.sha256(xml.read_bytes()).hexdigest())
+        report.update(schema='omega.tracker-visual/1', xml_sha256=hashlib.sha256(xml.read_bytes()).hexdigest())
     (args.output/'asset.json').write_text(json.dumps(report, indent=2)+'\n')
     paths = sorted(p for p in args.output.rglob('*') if p.is_file())
     sums = {str(p.relative_to(args.output)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}

@@ -1,4 +1,4 @@
-# Ω-Playground SuperMimic SDG 导出 Schema
+# Ω-Playground Ω-Tracker SDG 导出 Schema
 
 更新：2026-11-06。设计版本：`omega.sdg.eawm/2.0-draft`。本地推理代码已改为执行完整段后重新规划；GPU闭环质量尚待回放验收。当前逐chunk原始记录版本为 `omega.playground.executed-chunk/1`，完整LeRobot分片发布与unified adapter尚未实现。
 
@@ -104,7 +104,7 @@ reset产生新的物理连续段，不能跨reset切history。当前服务tick�
 
 ## 6 当前原始产物
 
-在线运行路径：`artifacts/runs/supermimic/live/<robot>-<scene>-<run>/chunk-000000/`，与同名前缀主MP4配套。
+在线运行路径：`artifacts/runs/tracker/live/<robot>-<scene>-<run>/chunk-000000/`，与同名前缀主MP4配套。
 
 ```text
 manifest.json
@@ -196,7 +196,7 @@ M为实际执行步数。actual[0]为输入state，actual[-1]为结束state；po
 - 实际本体MJCF和mesh hashes、关节轴/零位/限位/拓扑、质量/惯量、相机挂点与标定。
 - native↔unified映射版本、sign/offset、joint masks、归一化参数。
 - default pose、action scale、calibration、kp/kd、effort limits、backend config。
-- Joystick/Tracker checkpoint和代码版本、native转换/重采样/坐标adapter版本。
+- Ω-Steer/Tracker checkpoint和代码版本、native转换/重采样/坐标adapter版本。
 - scene与visual hashes、scene_from_tracker、装备/skin、任务/人工干预事件。
 - 连续相机frame索引与physics timestamp、各文件hash、QC、split。
 
@@ -250,11 +250,11 @@ feedback:
 
 ## 10 实现位置与后续
 
-- [chunk.py](../src/omega_playground/policy/supermimic/chunk.py)：实际history与流式前瞻窗口。
-- [live_planner.py](../src/omega_playground/policy/supermimic/live_planner.py)：实测context、完整future输出。
-- [heading.py](../src/omega_playground/policy/supermimic/heading.py)：固定world_from_chunk。
-- [rollout.py](../src/omega_playground/policy/supermimic/rollout.py)：Tracker连续history和PD记录。
-- [live_view.py](../src/omega_playground/policy/supermimic/live_view.py)：physics-time render barrier。
-- [在线入口](../tools/supermimic/serve_supermimic_live.py)：执行结束后规划、逐chunk原始证据。
+- [chunk.py](../src/omega_playground/policy/tracker/chunk.py)：实际history与流式前瞻窗口。
+- [live_planner.py](../src/omega_playground/policy/tracker/live_planner.py)：实测context、完整future输出。
+- [heading.py](../src/omega_playground/policy/tracker/heading.py)：固定world_from_chunk。
+- [rollout.py](../src/omega_playground/policy/tracker/rollout.py)：Tracker连续history和PD记录。
+- [live_view.py](../src/omega_playground/policy/tracker/live_view.py)：physics-time render barrier。
+- [在线入口](../tools/tracker/serve_tracker_live.py)：执行结束后规划、逐chunk原始证据。
 
 后续：GPU短程回放验收→补齐正式SDG metadata与连续相机索引→实现unified adapter与训练shard exporter。此次改造不包含训练新模型、替换Tracker权重或远程部署。

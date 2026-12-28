@@ -169,13 +169,17 @@ export async function makeEye(canvas, signal, cfg, tracking = false) {
   const target = new THREE.Vector3(),
     offset = new THREE.Vector3(),
     ray = new THREE.Ray();
+  const ceiling = scene.getObjectByName("facilityCeiling");
   const racks = tracking
     ? []
-    : (cfg.racks || []).map(
+    : [
+        ...(cfg.racks || []),
+        ["east_header", 9.35, 0.5, 0.45, 1.85],
+      ].map(
         ([, x, y, hx, hy]) =>
           new THREE.Box3(
-            new THREE.Vector3(x - hx - 0.12, y - hy - 0.12, 0),
-            new THREE.Vector3(x + hx + 0.12, y + hy + 0.12, 1.92)
+            new THREE.Vector3(x - hx - 0.35, y - hy - 0.35, 0),
+            new THREE.Vector3(x + hx + 0.35, y + hy + 0.35, 3.55)
           )
       );
   let width = 0,
@@ -267,7 +271,7 @@ export async function makeEye(canvas, signal, cfg, tracking = false) {
         offset.copy(initialOffset).applyAxisAngle(vertical, s.yaw + azimuth).multiplyScalar(zoom);
         offset.z += elevation * zoom;
       }
-      for (let lift = 0; lift < 14; lift++) {
+      for (let lift = 0; lift < 18; lift++) {
         ray.set(target, offset.clone().normalize());
         if (
           !racks.some((box) => {
@@ -297,6 +301,7 @@ export async function makeEye(canvas, signal, cfg, tracking = false) {
         s.eye[2] - Math.tan((11 * Math.PI) / 180)
       );
     }
+    if (ceiling) ceiling.visible = !model.visible || camera.position.z < 3.4;
     renderView(scene, camera);
   }
 

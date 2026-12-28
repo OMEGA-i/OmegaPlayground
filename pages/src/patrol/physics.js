@@ -108,7 +108,8 @@ export function startRun(course, route, capture, trackReference = false, sequenc
     gain = 0,
     stage = 0,
     outsideTicks = 0,
-    held = 0;
+    held = 0,
+    stageOrigin = [0, 0];
   const completed = [];
   data.qpos.set(initial.subarray(0, 7));
   data.qvel.set(initial.subarray(7, 10));
@@ -217,7 +218,9 @@ export function startRun(course, route, capture, trackReference = false, sequenc
         : wrap(Math.atan2(y - py, x - px) + angle0 - rotation);
     const target = dwell && distance < (held ? .50 : .37)
       ? 0
-      : clamp(distance / .72, .75, 1) * Math.max(.35, Math.cos(error));
+      : Math.abs(error) > 1.85
+        ? 0.08
+        : clamp(distance / .72, .75, 1) * Math.max(.35, Math.cos(error));
     gain += clamp(target - gain, -0.055, 0.055);
     const omega = clamp(2.6 * error, -1.25, 1.25);
     let sumX = 0,
@@ -279,11 +282,10 @@ export function startRun(course, route, capture, trackReference = false, sequenc
     const [nx, ny] = local(q[0], q[1]);
     if (waypoint) {
       const { id, x, y, dwell, px, py } = waypoint;
-      const previous = route[stage - 1] || ["dock", 0, 0];
-      const dx = x - previous[1], dy = y - previous[2];
-      const along = clamp(((nx - previous[1]) * dx + (ny - previous[2]) * dy) / (dx * dx + dy * dy || 1), 0, 1);
-      const deviation = Math.hypot(nx - previous[1] - along * dx, ny - previous[2] - along * dy);
-      outsideTicks = deviation > 1.0 ? outsideTicks + 1 : 0;
+      const dx = x - stageOrigin[0], dy = y - stageOrigin[1];
+      const along = clamp(((nx - stageOrigin[0]) * dx + (ny - stageOrigin[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+      const deviation = Math.hypot(nx - stageOrigin[0] - along * dx, ny - stageOrigin[1] - along * dy);
+      outsideTicks = deviation > 1.65 ? outsideTicks + 1 : 0;
       const speed = Math.hypot(nx - px, ny - py) / DT;
       held =
         Math.hypot(nx - x, ny - y) <= 0.55 && (!dwell || speed <= 0.28)
@@ -292,8 +294,10 @@ export function startRun(course, route, capture, trackReference = false, sequenc
       if (held >= Math.max(1, dwell / DT)) {
         if(capture)capture({event:[id,tick*DT]});
         if (dwell) completed.push(id);
+        stageOrigin = [nx, ny];
         stage++;
         held = 0;
+        outsideTicks = 0;
       }
     }
     const tilt = inverseRotate(q.subarray(3, 7), [0, 0, -1])[2];
@@ -312,7 +316,7 @@ export function startRun(course, route, capture, trackReference = false, sequenc
         : sequence ? (tick + 10 >= sequence.length / DIM ? "complete" : null)
         : stage === route.length
           ? "returned"
-          : outsideTicks >= 25
+          : outsideTicks >= 60
             ? "offroute"
             : tick >= 7500
             ? "timeout"

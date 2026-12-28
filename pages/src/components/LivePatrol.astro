@@ -4,14 +4,20 @@ const en = Astro.props.lang === "en",
   t = (a: string, b: string) => (en ? a : b);
 const g1 = import.meta.env.PUBLIC_G1_PATROL_MANIFEST || "/OmegaPlayground/models/g1/patrol.json";
 const manifest = import.meta.env.PUBLIC_A3_PATROL_MANIFEST || "/OmegaPlayground/models/a3/patrol.json";
-const names = {
+const names: Record<string, string> = {
   inbound: t("Inbound", "收货口"),
   inventory: t("Inventory", "库存区"),
   dispatch: t("Dispatch", "发货口"),
   dock: t("Dock", "充电区"),
 };
-const x = (n: number) => 54 + 42 * n,
-  y = (n: number) => 194 - 42 * n;
+const bayMeta: Record<string, { label: string; accent: string; kind: string; lx: number; ly: number; anchor: string }> = {
+  zone7: { label: t("01 · INBOUND", "01 · 收货分拣"), accent: "#ffaa6b", kind: "conveyor-w", lx: -5.0, ly: 4.8, anchor: "middle" },
+  zone5: { label: t("02 · DISPATCH", "02 · 发货复核"), accent: "#ffaa6b", kind: "conveyor-n", lx: 5.0, ly: 4.55, anchor: "middle" },
+  zone1: { label: t("03 · INVENTORY", "03 · 智能立体库"), accent: "#64efd2", kind: "racks", lx: 5.0, ly: -4.95, anchor: "middle" },
+  zone3: { label: t("04 · OPS & SYNC", "04 · 运控中心"), accent: "#64efd2", kind: "ops", lx: -5.0, ly: -4.95, anchor: "middle" },
+};
+const x = (n: number) => 242 + 22 * n,
+  y = (n: number) => 260 - 22 * n;
 ---
 
 <div
@@ -38,6 +44,7 @@ const x = (n: number) => 54 + 42 * n,
       <select data-live-angle>
         <option value="chase">{t("Follow camera (3rd person)", "第三人称跟随")}</option>
         <option value="eye">{t("Head camera (Ego RGB)", "第一视角相机")}</option>
+        <option value="top">{t("Overhead facility 3D", "俯视三维全景")}</option>
       </select>
     </label>
 
@@ -46,62 +53,142 @@ const x = (n: number) => 54 + 42 * n,
         <canvas data-eye aria-label={t("Live simulation camera", "现场仿真机位")}></canvas>
         <img src="/OmegaPlayground/inspection/start.webp" alt="" data-poster />
         <div class="live-stage-badge">
-          <span class="live-kicker">LIVE 200 HZ MUJOCO · 50 HZ POLICY</span>
+          <div class="live-title-stack">
+            <span class="live-kicker" data-runtime>{t("Route preview", "路线预览")}</span>
+            <strong>{t("Closed-loop MuJoCo patrol", "闭环 MuJoCo 现场仿真")}</strong>
+          </div>
+          <div class="live-cam-bar" role="group" aria-label={t("Live camera view", "现场机位切换")}>
+            <button type="button" data-live-cam="chase" aria-pressed="true">{t("Follow 3D", "跟随 3D")}</button>
+            <button type="button" data-live-cam="eye" aria-pressed="false">{t("Ego RGB", "第一视角")}</button>
+            <button type="button" data-live-cam="top" aria-pressed="false">{t("Overhead 3D", "俯视 3D")}</button>
+          </div>
+        </div>
+        <div class="live-orbit-hint">
+          <span data-orbit-hint>{t("Drag to orbit · Scroll to zoom", "拖拽旋转视角 · 滚轮缩放")}</span>
           <output data-sim-time>0.00 s</output>
         </div>
       </figure>
+      <div class="live-telemetry">
+        <div>
+          <span>{t("Pelvis heading", "骨盆朝向")}</span>
+          <strong data-live-heading>—</strong>
+        </div>
+        <div>
+          <span>{t("Ground speed", "实测地速")}</span>
+          <strong data-live-speed>—</strong>
+        </div>
+        <div>
+          <span>{t("Mission progress", "巡检进度")}</span>
+          <strong data-live-progress>{t("Ready at dock", "充电区待命")}</strong>
+        </div>
+      </div>
     </div>
 
     <figure class="plan">
       <figcaption>
-        <span>{t("Interactive patrol map", "点选规划巡检路线")}</span>
-        <small>{t("Click stations", "点击站点或通道")}</small>
+        <span>{t("Interactive digital-twin map", "交互式数字孪生地图")}</span>
+        <small>{t("Click stations or aisle", "点击站点或通道空地")}</small>
       </figcaption>
+      <div class="preset-row" role="group" aria-label={t("Route presets", "预设巡检路线")}>
+        <button type="button" data-preset="full">{t("Full loop", "全仓巡检")}</button>
+        <button type="button" data-preset="express">{t("Express loop", "收发快巡")}</button>
+        <button type="button" data-preset="clear">{t("Clear stops", "清空站点")}</button>
+      </div>
       <svg
         data-floor
-        viewBox="-16 -34 385 364"
+        viewBox="0 0 484 476"
         role="group"
         aria-label={t("Choose inspection stops in visit order", "按巡检顺序选择站点")}
       >
         <defs>
-          <pattern id="livegrid" width="42" height="42" x="12" y="26" patternUnits="userSpaceOnUse">
-            <path d="M42 0H0V42" fill="none" stroke="#1e3248" />
+          <pattern id="live-rack" patternUnits="userSpaceOnUse" width="16" height="16" patternTransform="rotate(35)">
+            <rect width="16" height="16" fill="#112336" />
+            <line x1="0" y1="0" x2="0" y2="16" stroke="#1e3852" stroke-width="2" />
+          </pattern>
+          <pattern id="livegrid" width="22" height="22" x="0" y="18" patternUnits="userSpaceOnUse">
+            <path d="M22 0H0V22" fill="none" stroke="#1a2d42" />
           </pattern>
         </defs>
-        <rect x="-16" y="-34" width="385" height="364" fill="#0c1828" />
-        <rect x="-16" y="-34" width="385" height="364" fill="url(#livegrid)" />
-        <rect x="33" y="66" width="296" height="147" rx="7" fill="#64efd2" opacity=".04" />
-        {trial.racks.map(([, cx, cy, hx, hy]) => (
-          <rect
-            x={x(+cx - Number(hx))}
-            y={y(+cy + Number(hy))}
-            width={+hx * 84}
-            height={+hy * 84}
-            rx="4"
-            fill="#21364b"
-            stroke="#37536f"
-            stroke-width="1"
-          />
-        ))}
-        <polyline data-planned fill="none" stroke="#ffaa6b" stroke-width="2" stroke-dasharray="5 4" />
+        <rect x="0" y="0" width="484" height="476" fill="#091523" />
+        <rect x="0" y="0" width="484" height="476" fill="url(#livegrid)" />
+        <rect x={x(-2.14)} y={y(9.6)} width={4.28 * 22} height={18.8 * 22} rx="6" fill="#64efd2" opacity=".035" />
+        <rect x={x(-9.26)} y={y(2.14)} width={18.52 * 22} height={4.28 * 22} rx="6" fill="#64efd2" opacity=".035" />
+        <rect x={x(-9.26)} y={y(9.6)} width={18.52 * 22} height={1.74 * 22} rx="6" fill="#64efd2" opacity=".035" />
+        <rect x={x(-9.26)} y={y(-7.86)} width={18.52 * 22} height={1.54 * 22} rx="6" fill="#64efd2" opacity=".035" />
+        <rect x={x(7.86)} y={y(9.6)} width={1.4 * 22} height={19.0 * 22} rx="6" fill="#64efd2" opacity=".035" />
+        <rect x={x(-9.26)} y={y(9.6)} width={1.4 * 22} height={19.0 * 22} rx="6" fill="#64efd2" opacity=".035" />
+        {trial.racks.map(([zname, cx, cy, hx, hy]) => {
+          const meta = bayMeta[String(zname)];
+          return (
+            <g>
+              <rect
+                x={x(+cx - Number(hx))}
+                y={y(+cy + Number(hy))}
+                width={+hx * 44}
+                height={+hy * 44}
+                rx="5"
+                fill="url(#live-rack)"
+                stroke={meta ? "#45688a" : "#2f4a65"}
+                stroke-width="1.2"
+              />
+              {meta?.kind === "racks" && (
+                <g fill="#19324b" stroke="#3d6182" stroke-width="1">
+                  <rect x={x(+cx - 1.9)} y={y(+cy - 0.55)} width={3.8 * 22} height={0.82 * 22} rx="2" />
+                  <rect x={x(+cx - 1.9)} y={y(+cy + 1.4)} width={3.8 * 22} height={0.82 * 22} rx="2" />
+                </g>
+              )}
+              {meta?.kind === "conveyor-w" && (
+                <rect x={x(+cx + 1.1)} y={y(+cy + 1.7)} width={0.82 * 22} height={3.4 * 22} rx="2" fill="#1b334c" stroke="#5c7d99" stroke-width="1" />
+              )}
+              {meta?.kind === "conveyor-n" && (
+                <rect x={x(+cx - 1.85)} y={y(+cy + 1.92)} width={3.7 * 22} height={0.82 * 22} rx="2" fill="#1b334c" stroke="#5c7d99" stroke-width="1" />
+              )}
+              {meta?.kind === "ops" && (
+                <rect x={x(+cx - 1.6)} y={y(+cy + 1.85)} width={3.1 * 22} height={1.0 * 22} rx="2" fill="#173049" stroke="#3f6a8a" stroke-width="1" />
+              )}
+              {meta && (
+                <text
+                  class="bay-tag"
+                  x={x(meta.lx)}
+                  y={y(meta.ly)}
+                  text-anchor={meta.anchor}
+                  style={`fill:${meta.accent}`}
+                >
+                  {meta.label}
+                </text>
+              )}
+            </g>
+          );
+        })}
+        <polyline data-planned fill="none" stroke="#ffaa6b" stroke-width="2.2" stroke-dasharray="5 4" />
         <polyline data-measured fill="none" stroke="#64efd2" stroke-width="3" stroke-linejoin="round" />
         {trial.route
           .filter((n) => +n[3] > 0)
-          .map(([id, cx, cy]) => (
-            <g
-              class:list={["pin", { dock: id === "dock" }]}
-              data-station-id={id}
-              role={id === "dock" ? "img" : "button"}
-              aria-label={names[id]}
-              tabindex={id === "dock" ? undefined : 0}
-              transform={`translate(${x(+cx)} ${y(+cy)})`}
-            >
-              <circle r="15" fill="transparent" />
-              <circle class="dot" r="8" />
-              <text class="ordinal" y="3.6" />
-              <text y={id === "inbound" ? -13 : 21}>{names[id]}</text>
-            </g>
-          ))}
+          .map(([id, cx, cy]) => {
+            const accent = id === "inbound" || id === "dispatch" ? "#ffaa6b" : "#64efd2";
+            return (
+              <g
+                class:list={["pin", { dock: id === "dock" }]}
+                data-station-id={id}
+                role={id === "dock" ? "img" : "button"}
+                aria-label={names[String(id)]}
+                tabindex={id === "dock" ? undefined : 0}
+                transform={`translate(${x(+cx)} ${y(+cy)})`}
+              >
+                <circle
+                  r={0.55 * 22}
+                  fill={accent === "#64efd2" ? "rgba(100,239,210,0.07)" : "rgba(255,170,107,0.07)"}
+                  stroke={accent}
+                  stroke-opacity="0.42"
+                  stroke-width="1.2"
+                  stroke-dasharray="3 3"
+                />
+                <circle class="dot" r="7.2" />
+                <text class="ordinal" y="3.4" />
+                <text y={id === "inbound" || id === "dispatch" ? -18 : 26}>{names[String(id)]}</text>
+              </g>
+            );
+          })}
         <g data-custom />
         <path
           data-robot-marker
@@ -159,6 +246,7 @@ const x = (n: number) => 54 + 42 * n,
     color: #a9bed4;
     font: 560 13px var(--font);
     cursor: pointer;
+    transition: background 0.16s, color 0.16s;
   }
   .mode button.selected {
     background: #223850;
@@ -166,20 +254,22 @@ const x = (n: number) => 54 + 42 * n,
   }
 
   .live-angle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .live-angle:focus-within {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
     display: grid;
     gap: 5px;
-    margin: 12px 0;
+    margin: 10px 0;
     font-size: 12.5px;
     color: #a9bed4;
-  }
-  .live-angle select {
-    width: 100%;
-    background: #14253a;
-    color: #f0f6ff;
-    border: 1px solid #31455b;
-    padding: 7px 12px;
-    border-radius: 9px;
-    font-size: 13px;
   }
 
   .live-eye-shell {
@@ -187,14 +277,16 @@ const x = (n: number) => 54 + 42 * n,
     height: 100%;
     min-width: 0;
     overflow: hidden;
+    display: grid;
+    grid-template-rows: 1fr auto;
   }
   .eye {
     margin: 0;
     position: relative;
     width: 100%;
     height: 100%;
-    min-height: 480px;
-    background: #132030;
+    min-height: 440px;
+    background: #0f1c2c;
     overflow: hidden;
   }
   @media (max-width: 980px) {
@@ -212,40 +304,122 @@ const x = (n: number) => 54 + 42 * n,
     height: 100%;
     object-fit: cover;
   }
+  .eye canvas {
+    cursor: grab;
+    touch-action: none;
+  }
+  .eye canvas:active {
+    cursor: grabbing;
+  }
   .live-stage-badge {
     position: absolute;
-    top: 18px;
-    left: 22px;
-    right: 22px;
-    z-index: 2;
+    top: 16px;
+    left: 20px;
+    right: 16px;
+    z-index: 3;
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
+    gap: 12px;
     pointer-events: none;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.72);
+  }
+  .live-title-stack {
+    display: grid;
+    gap: 3px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.76);
+  }
+  .live-title-stack strong {
+    font-size: 20px;
+    letter-spacing: -0.025em;
+    color: #f0f6ff;
   }
   .live-kicker {
     font: 600 12px/1.35 var(--mono);
     letter-spacing: 0.05em;
     color: #64efd2;
+    text-transform: uppercase;
   }
-  .live-stage-badge output {
-    background: rgba(9, 20, 34, 0.78);
+  .live-cam-bar {
+    pointer-events: auto;
+    display: flex;
+    gap: 3px;
+    padding: 4px;
+    background: rgba(7, 17, 30, 0.88);
     border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 11px;
+  }
+  .live-cam-bar button {
+    font-size: 12px;
+    color: #bdd0df;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    cursor: pointer;
+  }
+  .live-cam-bar button[aria-pressed="true"] {
+    background: #c6f8ed;
+    color: #0b2526;
+    font-weight: 600;
+  }
+  .live-orbit-hint {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 14px;
+    z-index: 3;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+  }
+  .live-orbit-hint span {
+    background: rgba(8, 18, 31, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     padding: 4px 11px;
+    border-radius: 999px;
+    font: 500 11.5px var(--mono);
+    color: #b8cce0;
+  }
+  .live-orbit-hint output {
+    background: rgba(9, 20, 34, 0.84);
+    border: 1px solid rgba(100, 239, 210, 0.28);
+    padding: 4px 12px;
     border-radius: 999px;
     font: 600 13px var(--mono);
     color: #f0f6ff;
+    font-variant-numeric: tabular-nums;
+  }
+  .live-telemetry {
+    background: #0d1a2b;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 14px 22px 16px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .live-telemetry div {
+    display: grid;
+    gap: 4px;
+  }
+  .live-telemetry span {
+    font-size: 12px;
+    color: #b4c8da;
+  }
+  .live-telemetry strong {
+    font-size: clamp(14px, 1.5vw, 20px);
+    color: #f4f9ff;
+    font-variant-numeric: tabular-nums;
   }
 
   .plan {
-    margin: 0;
-    background: #0c1828;
+    margin: 12px 0 0;
+    background: #0b1521;
     border: 1px solid #31455b;
     border-radius: 14px;
     padding: 12px;
     display: grid;
-    gap: 8px;
+    gap: 9px;
   }
   .plan figcaption {
     display: flex;
@@ -259,14 +433,45 @@ const x = (n: number) => 54 + 42 * n,
     font-weight: 500;
     color: #a9bed4;
   }
+  .preset-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .preset-row button {
+    border: 1px solid #2e455d;
+    background: #132438;
+    color: #cde0f2;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font: 560 11.5px var(--font);
+    cursor: pointer;
+  }
+  .preset-row button:hover:not(:disabled) {
+    border-color: #64efd2;
+    color: #64efd2;
+  }
+  .preset-row button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
   .plan svg {
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 385 / 364;
+    aspect-ratio: 518 / 356;
     border-radius: 8px;
+    border: 1px solid #1e334a;
     cursor: crosshair;
     touch-action: manipulation;
+  }
+  .plan .bay-tag {
+    font: 650 9.5px var(--mono);
+    letter-spacing: 0.04em;
+    paint-order: stroke;
+    stroke: #091523;
+    stroke-width: 2.5px;
+    pointer-events: none;
   }
   .pin {
     cursor: pointer;
@@ -277,7 +482,7 @@ const x = (n: number) => 54 + 42 * n,
     text-anchor: middle;
     fill: #e8f3ff;
     paint-order: stroke;
-    stroke: #0c1828;
+    stroke: #091523;
     stroke-width: 3px;
   }
   .pin .dot {

@@ -1,7 +1,18 @@
 // Waypoints sit inside the inspected aisle. The extra space beyond the collision
 // envelope allows the tracker to round a corner before its pelvis reaches it.
-const within = (x, y) => x >= -0.5 && x <= 6.55 && y >= -0.45 && y <= 3.05;
+const within = (x, y) => Math.abs(x) <= 8.77 && y >= -9.2 && y <= 9.8;
 const distance = (a, b) => Math.hypot(a[1] - b[1], a[2] - b[2]);
+const RING_NODES = [
+  ["hub_c", 0, 0, 0],
+  ["hub_n", 0, 8.6, 0],
+  ["hub_s", 0, -8.6, 0],
+  ["hub_e", 8.56, 0, 0],
+  ["hub_w", -8.56, 0, 0],
+  ["cor_ne", 8.56, 8.6, 0],
+  ["cor_se", 8.56, -8.6, 0],
+  ["cor_nw", -8.56, 8.6, 0],
+  ["cor_sw", -8.56, -8.6, 0],
+];
 function blocked(a, b, racks) {
   return racks.some(([, x, y, hx, hy]) => {
     let lo = 0,
@@ -28,11 +39,16 @@ export function allowed(node, racks) {
 }
 export function plan(stops, layout) {
   const dock = layout.route.find((n) => n[0] === "dock"),
-    via = layout.route.filter((n) => n[3] === 0);
+    rawVia = [...layout.route.filter((n) => n[3] === 0), ...RING_NODES],
+    via = [];
+  for (const cand of rawVia) {
+    if (!via.some((v) => distance(v, cand) < 0.2)) via.push(cand);
+  }
   let current = dock;
   const result = [];
   for (const end of [...stops, dock]) {
-    const nodes = [current, ...via, end],
+    const mid = via.filter((v) => distance(v, current) > 0.25 && distance(v, end) > 0.25);
+    const nodes = [current, ...mid, end],
       last = nodes.length - 1,
       cost = nodes.map(() => Infinity),
       prev = [],

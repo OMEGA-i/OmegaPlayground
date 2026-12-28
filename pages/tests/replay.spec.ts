@@ -5,7 +5,7 @@ import a3 from "../public/inspection/a3-record.json" with {type:"json"};
 test("both recorded policies finish the warehouse mission without rack contact", () => {
   for (const record of [g1,a3]) {
     expect(record.end).toBe("returned");
-    expect(record.events.map(event=>event[0])).toEqual(["inbound","bend","clear","inventory","return_lane","dispatch","dock"]);
+    expect(record.events.map(event=>event[0])).toEqual(["inbound","north_turn","dispatch","east_aisle","south_turn","inventory","dock"]);
     expect(record.clearance.rackContactSamples).toBe(0);
     expect(record.clearance.samples).toBe(Math.round(record.duration * 50) + 1);
   }

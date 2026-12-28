@@ -1,10 +1,11 @@
 import { allowed, plan } from "./route.js";
 const SVG = "http://www.w3.org/2000/svg";
-const point = (x, y) => [54 + x * 42, 194 - y * 42];
+const point = (x, y) => [242 + x * 22, 260 - y * 22];
 export function mountLive(root) {
   const episode = root.closest("[data-episode]"),
     body = episode.querySelector("omega-model-switch");
   const get = (name) => root.querySelector("[data-" + name + "]");
+  const getStage = (name) => episode.querySelector("[data-" + name + "]");
   const en = root.dataset.lang === "en",
     t = (a, b) => (en ? a : b);
   const layout = JSON.parse(root.dataset.layout),
@@ -14,9 +15,13 @@ export function mountLive(root) {
   const svg = get("floor"),
     start = get("start-live"),
     stop = get("stop-live"),
-    undo = get("undo");
+    undo = get("undo"),
+    liveAngle = get("live-angle");
+  const camButtons = episode.querySelectorAll("[data-live-cam]");
+  const presetButtons = root.querySelectorAll("[data-preset]");
   let active,
     course,
+    currentEye = null,
     open = false;
   let openFromLink =
     new URLSearchParams(location.search).get("mode") === "live";
@@ -31,19 +36,86 @@ export function mountLive(root) {
     return "";
   }
   function getLiveEyeEl() {
-    return episode.querySelector("[data-eye]");
+    return getStage("eye");
   }
   function getPosterEl() {
-    return episode.querySelector("[data-poster]");
+    return getStage("poster");
   }
   function getSimTimeEl() {
-    return episode.querySelector("[data-sim-time]");
+    return getStage("sim-time");
   }
+  function syncCamControls(val) {
+    liveAngle.value = val;
+    camButtons.forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.liveCam === val)),
+    );
+    if (currentEye) {
+      if (val === "top") currentEye.setPreset("top");
+      else if (val === "chase") currentEye.setPreset("orbit");
+    }
+    const hint = getStage("orbit-hint");
+    if (hint) {
+      hint.textContent =
+        val === "eye"
+          ? t("25 Hz onboard head camera", "25 Hz 头部第一视角相机")
+          : t("Drag to orbit · Scroll to zoom", "拖拽旋转视角 · 滚轮缩放");
+    }
+  }
+  camButtons.forEach((btn) => {
+    btn.onclick = () => syncCamControls(btn.dataset.liveCam);
+  });
+  liveAngle.onchange = () => syncCamControls(liveAngle.value);
+
+  function bindOrbitGestures(canvas, eye) {
+    let dragging = false,
+      lastX = 0,
+      lastY = 0;
+    canvas.addEventListener("pointerdown", (e) => {
+      if (liveAngle.value === "eye") return;
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture?.(e.pointerId);
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (!dragging || liveAngle.value === "eye") return;
+      const dx = e.clientX - lastX,
+        dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      eye.orbit(-dx * 0.0075, dy * 0.006);
+    });
+    const endDrag = () => {
+      dragging = false;
+    };
+    canvas.addEventListener("pointerup", endDrag);
+    canvas.addEventListener("pointercancel", endDrag);
+    canvas.addEventListener(
+      "wheel",
+      (e) => {
+        if (liveAngle.value === "eye") return;
+        e.preventDefault();
+        eye.zoomBy(e.deltaY > 0 ? 1.08 : 0.92);
+      },
+      { passive: false },
+    );
+  }
+
   function resetView() {
+    getStage("runtime").textContent = t("Route preview", "路线预览");
     get("measured").setAttribute("points", "");
-    get("robot-marker").setAttribute("transform", "translate(54 194)");
+    get("robot-marker").setAttribute("transform", "translate(242 260)");
     const st = getSimTimeEl();
     if (st) st.textContent = "0.00 s";
+    const hEl = getStage("live-heading"),
+      spEl = getStage("live-speed"),
+      prEl = getStage("live-progress");
+    if (hEl) hEl.textContent = "—";
+    if (spEl) spEl.textContent = "—";
+    if (prEl)
+      prEl.textContent = stops.length
+        ? stops.length + t(" stops queued", " 个站点待巡检")
+        : t("Ready at dock", "充电区待命");
     const pst = getPosterEl();
     if (pst) pst.hidden = false;
   }
@@ -68,21 +140,31 @@ export function mountLive(root) {
       ...stops
         .filter((n) => !names[n[0]])
         .map(([id, x, y]) => {
+          const order = stops.findIndex((n) => n[0] === id);
           const g = document.createElementNS(SVG, "g"),
             c = document.createElementNS(SVG, "circle"),
+            ord = document.createElementNS(SVG, "text"),
             label = document.createElementNS(SVG, "text");
           g.setAttribute("transform", "translate(" + point(x, y) + ")");
-          g.setAttribute("class", "free-pin");
-          c.setAttribute("r", "7");
-          c.setAttribute("fill", "#64efd2");
-          c.setAttribute("stroke", "#0a1626");
-          label.setAttribute("y", "20");
+          g.setAttribute("class", "pin free-pin");
+          g.setAttribute("data-station-id", id);
+          g.setAttribute("role", "button");
+          g.setAttribute("tabindex", "0");
+          g.setAttribute("aria-pressed", "true");
+          g.setAttribute("aria-label", name(id));
+          c.setAttribute("class", "dot");
+          c.setAttribute("r", "7.5");
+          ord.setAttribute("class", "ordinal");
+          ord.setAttribute("y", "3.4");
+          ord.textContent = String(order + 1);
+          label.setAttribute("y", "21");
           label.textContent = name(id);
-          g.append(c, label);
+          g.append(c, ord, label);
           return g;
         }),
     );
     undo.disabled = !stops.length || !!active;
+    presetButtons.forEach((b) => (b.disabled = !!active));
     start.disabled =
       !stops.length ||
       !!active ||
@@ -90,6 +172,39 @@ export function mountLive(root) {
       !root.dataset.manifest;
     stop.hidden = !active;
   }
+  function applyPreset(kind) {
+    if (active) return;
+    stops.length = 0;
+    if (kind === "full") {
+      for (const id of ["inbound", "dispatch", "inventory"]) {
+        const found = layout.route.find((n) => n[0] === id);
+        if (found) stops.push(found);
+      }
+    } else if (kind === "express") {
+      for (const id of ["dispatch", "inventory"]) {
+        const found = layout.route.find((n) => n[0] === id);
+        if (found) stops.push(found);
+      }
+    }
+    resetView();
+    paintPlan();
+    status(
+      availability() ||
+        (stops.length
+          ? t(
+              "Preset route loaded. Click Start patrol to launch closed-loop simulation.",
+              "预设巡检路线已就绪，点击“执行巡检”启动闭环仿真。",
+            )
+          : t(
+              "Select stations or clear floor, in visit order.",
+              "按顺序点选站点或通道空地。",
+            )),
+    );
+  }
+  presetButtons.forEach((btn) => {
+    btn.onclick = () => applyPreset(btn.dataset.preset);
+  });
+
   function edit(node) {
     if (active) return;
     const i = stops.findIndex((n) => n[0] === node[0]);
@@ -120,8 +235,12 @@ export function mountLive(root) {
     if (active) return;
     const pin = e.target.closest("[data-station-id]");
     if (pin) {
-      if (pin.dataset.stationId !== "dock")
-        edit(layout.route.find((n) => n[0] === pin.dataset.stationId));
+      if (pin.dataset.stationId !== "dock") {
+        const targetNode =
+          layout.route.find((n) => n[0] === pin.dataset.stationId) ||
+          stops.find((n) => n[0] === pin.dataset.stationId);
+        if (targetNode) edit(targetNode);
+      }
       return;
     }
     const pos = new DOMPoint(e.clientX, e.clientY).matrixTransform(
@@ -136,15 +255,19 @@ export function mountLive(root) {
               .filter((n) => !names[n[0]])
               .map((n) => Number(n[0].slice(2))),
           )),
-      Math.round(((pos.x - 54) / 42) * 10) / 10,
-      Math.round(((194 - pos.y) / 42) * 10) / 10,
-      2,
+      Math.round(((pos.x - 242) / 22) * 10) / 10,
+      Math.round(((260 - pos.y) / 22) * 10) / 10,
+      1.2,
     ]);
   };
   svg.onkeydown = (e) => {
     if (e.target.matches('[role="button"]') && ["Enter", " "].includes(e.key)) {
       e.preventDefault();
-      edit(layout.route.find((n) => n[0] === e.target.dataset.stationId));
+      const id = e.target.dataset.stationId;
+      const targetNode =
+        layout.route.find((n) => n[0] === id) ||
+        stops.find((n) => n[0] === id);
+      if (targetNode) edit(targetNode);
     }
   };
   undo.onclick = () => {
@@ -178,11 +301,19 @@ export function mountLive(root) {
   }
   function syncBody() {
     active?.abort();
-    root.dataset.manifest=root.dataset[body.value] || "";
+    root.dataset.manifest = root.dataset[body.value] || "";
     resetView();
     const pst = getPosterEl();
-    if (pst) pst.src=body.value==="a3"?"/OmegaPlayground/inspection/a3-start.webp":"/OmegaPlayground/inspection/start.webp";
-    if(open)status(availability()||t("Route ready at dock.","路线已保留，从充电区出发。"));
+    if (pst)
+      pst.src =
+        body.value === "a3"
+          ? "/OmegaPlayground/inspection/a3-start.webp"
+          : "/OmegaPlayground/inspection/start.webp";
+    if (open)
+      status(
+        availability() ||
+          t("Route ready at dock.", "路线已保留，从充电区出发。"),
+      );
     paintPlan();
     if (openFromLink) {
       openFromLink = false;
@@ -191,7 +322,6 @@ export function mountLive(root) {
   }
   body.addEventListener("change", syncBody);
   customElements.whenDefined("omega-model-switch").then(syncBody);
-  // Initial body selection from a direct URL can be applied by the replay module.
   queueMicrotask(() => {
     if (customElements.get("omega-model-switch")) syncBody();
   });
@@ -234,22 +364,32 @@ export function mountLive(root) {
         import("./eye.js"),
       ]);
       signal.throwIfAborted();
-      if(course && course.cfg.body!==body.value)await releaseCourse();
+      if (course && course.cfg.body !== body.value) await releaseCourse();
       if (!course) course = await loadCourse(root.dataset.manifest, signal);
       signal.throwIfAborted();
-      // A WebGL context is released after each patrol. Give the next run a fresh canvas.
       const canvas = editorCanvas.cloneNode(false);
       editorCanvas.replaceWith(canvas);
-      eye = await makeEye(canvas, signal,course.cfg);
+      eye = await makeEye(canvas, signal, course.cfg);
+      currentEye = eye;
+      syncCamControls(liveAngle.value);
+      bindOrbitGestures(canvas, eye);
       signal.throwIfAborted();
       sim = startRun(course, route);
+      getStage("runtime").textContent =
+        body.value.toUpperCase() + " · MuJoCo 200 Hz · " + course.provider;
       let s = sim.state(),
+        prevXY = s.xy,
+        prevTime = s.time,
         lastNotice = "";
+      const hEl = getStage("live-heading"),
+        spEl = getStage("live-speed"),
+        prEl = getStage("live-progress");
       while (true) {
         signal.throwIfAborted();
         worldTrail.push(s.xy);
         eye.setTrails?.(worldTrail, plannedXY);
-        eye.draw(s,get("live-angle").value);
+        const camMode = liveAngle.value === "eye" ? "eye" : "chase";
+        eye.draw(s, camMode);
         const pst = getPosterEl();
         if (pst) pst.hidden = true;
         const xy = point(...s.xy);
@@ -261,7 +401,27 @@ export function mountLive(root) {
         );
         const st = getSimTimeEl();
         if (st) st.textContent = s.time.toFixed(2) + " s";
+        const dt = Math.max(0.02, s.time - prevTime);
+        const speed = s.time > 0 ? Math.hypot(s.xy[0] - prevXY[0], s.xy[1] - prevXY[1]) / dt : 0;
+        prevXY = s.xy;
+        prevTime = s.time;
+        const deg = Math.round((((((s.yaw * 180) / Math.PI) % 360) + 540) % 360) - 180);
+        if (hEl) hEl.textContent = deg + "°";
+        if (spEl) spEl.textContent = speed.toFixed(2) + " m/s";
+        if (prEl) {
+          prEl.textContent =
+            s.completed.length +
+            " / " +
+            stops.length +
+            (s.holding
+              ? t(" · Dwell hold", " · 驻留核验中")
+              : s.completed.length === stops.length
+                ? t(" · Returning", " · 返航归位")
+                : t(" · En route", " · 巡检行进"));
+        }
         if (s.end) {
+          if (prEl && s.end === "returned")
+            prEl.textContent = stops.length + " / " + stops.length + t(" · Docked", " · 已归位");
           status(
             s.end === "returned"
               ? t("Patrol complete · back at dock", "巡检完成 · 已返回充电区")
@@ -291,7 +451,6 @@ export function mountLive(root) {
               stops.length,
           );
         }
-        // Never skip physics control ticks. Display at most every 2 ticks.
         const wall = performance.now();
         for (let i = 0; i < 2 && !s.end; i++) {
           signal.throwIfAborted();
@@ -314,7 +473,6 @@ export function mountLive(root) {
         releaseAfterRun = true;
       }
     } finally {
-      // Preserve the final camera frame after releasing its renderer.
       const pst = getPosterEl();
       if (eye && open && pst && pst.hidden) {
         const canvas = getLiveEyeEl(),
@@ -322,13 +480,16 @@ export function mountLive(root) {
         still.width = canvas.width;
         still.height = canvas.height;
         if (sim) {
-          eye.draw(sim.state(),get("live-angle").value);
+          const camMode = liveAngle.value === "eye" ? "eye" : "chase";
+          eye.draw(sim.state(), camMode);
           still.getContext("2d")?.drawImage(canvas, 0, 0);
           still.setAttribute("data-eye", "");
           still.setAttribute("aria-label", canvas.getAttribute("aria-label"));
           canvas.replaceWith(still);
         }
       }
+      if (sim) getStage("runtime").textContent = t("Final frame", "仿真末帧");
+      currentEye = null;
       sim?.dispose();
       eye?.dispose();
       if (releaseAfterRun || !open) await releaseCourse();

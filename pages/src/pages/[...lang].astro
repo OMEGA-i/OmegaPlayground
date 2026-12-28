@@ -23,12 +23,19 @@ const zh = Astro.params.lang === "zh",
       </nav>
     </header>
     <main>
-      <h1>Ω-Playground</h1>
-      <p>
-        {zh
-          ? "同步对照第三人称、第一视角相机与俯视轨迹雷达，或在地图上点选站点规划实时闭环巡检。"
-          : "Inspect synchronized third-person, onboard ego camera and top-down trajectory telemetry, or plan a live closed-loop patrol on the map."}
-      </p>
+      <div class="hero-head">
+        <div>
+          <span class="eyebrow">{zh ? "REPORT 07 · 闭环具身仿真与多视角同步采集" : "REPORT 07 · CLOSED-LOOP SIMULATION & SYNCHRONIZED DATA"}</span>
+          <h1>Ω-Playground</h1>
+        </div>
+        <div class="hero-pills" aria-hidden="true">
+          <span>200 Hz MuJoCo</span>
+          <span>50 Hz RL Tracker</span>
+          <span>25 Hz Ego RGB-D</span>
+          <span>G1 · Agibot A3</span>
+        </div>
+      </div>
+      <p>{zh ? "在同一时钟下同步检视智慧物流仓巡检的四路视觉、净空测距与轨迹观测，或在数字孪生平面图上规划巡检站点并在浏览器内运行闭环物理仿真。" : "Inspect four synchronized camera, LiDAR clearance and digital-twin observations on one shared clock, or plan a route across the smart logistics facility and run closed-loop MuJoCo simulation live."}</p>
       <div id="scene"><Episode lang={lang} /></div>
     </main>
   </body>
@@ -40,50 +47,80 @@ const zh = Astro.params.lang === "zh",
   body {
     --font: "Inter", system-ui, -apple-system, "PingFang SC", sans-serif;
     --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
-    background: #f5f8fc;
-    color: #0a1629;
-    font: 16px/1.5 var(--font);
-    max-width: 1520px;
+    background: radial-gradient(circle at 18% 0%, #13253b 0%, #09111d 54%, #070d17 100%);
+    color: #eef4ff;
+    font: 16px/1.55 var(--font);
+    max-width: 1540px;
     margin: auto;
-    padding: 0 clamp(12px, 4vw, 64px);
+    padding: 0 clamp(12px, 3.6vw, 56px);
     -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
   }
   body > header,
   body > header nav {
     display: flex;
     align-items: center;
-    gap: clamp(10px, 2vw, 28px);
+    gap: clamp(12px, 2vw, 28px);
   }
   body > header {
     justify-content: space-between;
-    padding: 20px 0;
-    border-bottom: 1px solid #ccd6e1;
-    font-size: clamp(12px, 1.4vw, 16px);
+    padding: 18px 0;
+    border-bottom: 1px solid #223449;
+    font-size: clamp(12.5px, 1.3vw, 15px);
   }
   .brand {
     font-weight: 850;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
   }
   a {
     text-decoration: none;
     color: inherit;
   }
   a:hover {
-    color: #1c64c8;
+    color: #64efd2;
+  }
+  .hero-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 20px 0 8px;
+  }
+  .eyebrow {
+    display: block;
+    font: 600 11.5px/1.4 var(--mono);
+    letter-spacing: 0.08em;
+    color: #64efd2;
+    margin-bottom: 4px;
   }
   h1 {
-    font-size: clamp(38px, 4vw, 62px);
-    line-height: 1.1;
-    letter-spacing: -0.06em;
-    margin: 28px 0 8px;
+    font-size: clamp(32px, 3.2vw, 46px);
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+    margin: 0;
+  }
+  .hero-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .hero-pills span {
+    font: 600 11.5px/1 var(--mono);
+    color: #bdd1e6;
+    background: rgba(18, 35, 56, 0.85);
+    border: 1px solid #2c435d;
+    padding: 7px 11px;
+    border-radius: 999px;
   }
   main > p {
     margin: 0;
-    color: #486079;
-    max-width: 78ch;
+    color: #a5b9cf;
+    max-width: 92ch;
+    font-size: 15px;
   }
   #scene {
-    margin: 24px 0 60px;
+    margin: 18px 0 56px;
   }
   [hidden] {
     display: none !important;

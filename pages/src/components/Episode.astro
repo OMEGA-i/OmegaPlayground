@@ -8,15 +8,15 @@ const en = Astro.props.lang === "en",
   t = (a: string, b: string) => (en ? a : b);
 const labels: Record<string, string> = {
   inbound: t("Inbound stop complete", "收货口停站完成"),
-  bend: t("Enter cross aisle", "进入横向通道"),
-  clear: t("Inventory aisle", "进入库存区通道"),
-  inventory: t("Inspection complete", "库存区检查完成"),
-  return_lane: t("Return aisle", "进入返航通道"),
+  north_turn: t("Turn into north aisle", "转入北侧通道"),
   dispatch: t("Dispatch stop complete", "发货口停站完成"),
+  east_aisle: t("Enter high-bay aisle", "进入东侧高架巷道"),
+  south_turn: t("Turn into inventory aisle", "转入立体库主通道"),
+  inventory: t("Inspection complete", "库存区检查完成"),
   dock: t("Back at dock", "返回充电区"),
 };
-const px = (x: number) => 60 + x * 39,
-  py = (y: number) => 199 - y * 39;
+const px = (x: number) => 242 + x * 22,
+  py = (y: number) => 260 - y * 22;
 const itinerary = [[0, 0], ...run.route.map((r) => [Number(r[1]), Number(r[2])])];
 labels.turn = t("Turn onset (10°)", "开始转向（10°）");
 
@@ -45,10 +45,15 @@ const profiles = Object.fromEntries(
 );
 const stations: Record<string, string> = {
   inbound: t("Inbound", "收货口"),
-  clear: t("Inventory aisle", "进入库存区通道"),
-  inventory: t("Inventory", "库存区"),
   dispatch: t("Dispatch", "发货口"),
+  inventory: t("Inventory", "库存区"),
   dock: t("Dock", "充电区"),
+};
+const bayMeta: Record<string, { code: string; label: string; accent: string; kind: string; lx: number; ly: number; anchor: string }> = {
+  zone7: { code: "01", label: t("01 · INBOUND", "01 · 收货分拣"), accent: "#ffaa6b", kind: "conveyor-w", lx: -5.0, ly: 4.8, anchor: "middle" },
+  zone5: { code: "02", label: t("02 · DISPATCH", "02 · 发货复核"), accent: "#ffaa6b", kind: "conveyor-n", lx: 5.0, ly: 4.55, anchor: "middle" },
+  zone1: { code: "03", label: t("03 · INVENTORY", "03 · 智能立体库"), accent: "#64efd2", kind: "racks", lx: 5.0, ly: -4.95, anchor: "middle" },
+  zone3: { code: "04", label: t("04 · OPS & SYNC", "04 · 运控中心"), accent: "#64efd2", kind: "ops", lx: -5.0, ly: -4.95, anchor: "middle" },
 };
 labels.aligned = t("Facing the cross aisle", "机身转入横向通道");
 ---
@@ -65,9 +70,13 @@ labels.aligned = t("Facing the cross aisle", "机身转入横向通道");
     <div class="stage-viewport">
       <div class="stage-caption" data-recorded-caption>
         <span class="mode-tag" data-kind>{t("G1 · Recorded physics trial", "G1 · 物理执行记录")}</span>
-        <strong>{t("Warehouse inspection", "闭环仓内巡检")}</strong>
+        <strong>{t("Smart logistics patrol", "智慧物流仓闭环巡检")}</strong>
       </div>
 
+      <nav class="camera-strip" aria-label={t("Observation channels","观测通道")}>
+        {(en ? ["Follow","Ego RGB","Range","Track","Quad"] : ["跟随","第一视角","测距","轨迹","四分屏"]).map((label,i) =>
+          <button type="button" data-channel={i} aria-pressed={i===0?"true":"false"}>{label}</button>)}
+      </nav>
       <div class="observation" data-view-mode="0">
         <div class="screen" data-angle="0">
           <video
@@ -131,6 +140,11 @@ labels.aligned = t("Facing the cross aisle", "机身转入横向通道");
           })}
         </div>
       </div>
+      <div class="instruments">
+        <div>{t("Heading","朝向")}<strong data-heading></strong></div>
+        <div>{t("Ground speed","实测地速")}<strong data-speed></strong></div>
+        <div>{t("To waypoint","距途经点")}<strong data-distance></strong></div>
+      </div>
       <p class="readout" data-measure></p>
     </div>
   </div>
@@ -138,12 +152,12 @@ labels.aligned = t("Facing the cross aisle", "机身转入横向通道");
   <div class="motion-panel">
     <div class="engine">
       <div>
-        <span>{t("Closed-loop trial", "闭环物理状态")}</span>
+        <span>{t("Smart logistics facility", "智慧物流实验仓")}</span>
         <strong data-contact>
           {t("Rack contact samples", "货架接触采样数")} · {run.clearance.rackContactSamples} / {run.clearance.samples}
         </strong>
       </div>
-      <span class="lab-tag">OMEGA / MOTION STUDIO</span>
+      <span class="lab-tag">WH · 01 · 50 Hz</span>
     </div>
 
     <div class="view-controls">
@@ -167,11 +181,11 @@ labels.aligned = t("Facing the cross aisle", "机身转入横向通道");
 
     <figure class="floorplan">
       <figcaption>
-        <span>{t("Inspection route", "巡检路线雷达")}</span>
-        <small>{t("Top view · metres", "俯视 · 米")}</small>
+        <span>{t("Facility digital twin", "数字孪生巡检平面图")}</span>
+        <small>{t("Top view · 0.55 m dwell gates", "俯视 · 0.55 m 停站判定圈")}</small>
       </figcaption>
       <svg
-        viewBox="0 0 350 272"
+        viewBox="0 0 484 476"
         role="img"
         aria-label={t(
           "Measured path and pelvis heading around the warehouse racks",
@@ -179,24 +193,70 @@ labels.aligned = t("Facing the cross aisle", "机身转入横向通道");
         )}
       >
         <defs>
-          <pattern id="warehouse-grid" x="60" y="4" width="39" height="39" patternUnits="userSpaceOnUse">
-            <path d="M39 0H0V39" fill="none" stroke="#1e3248" />
+          <pattern id="recorded-rack" patternUnits="userSpaceOnUse" width="16" height="16" patternTransform="rotate(35)">
+            <rect width="16" height="16" fill="#112336" />
+            <line x1="0" y1="0" x2="0" y2="16" stroke="#1e3852" stroke-width="2" />
+          </pattern>
+          <pattern id="warehouse-grid" x="0" y="18" width="22" height="22" patternUnits="userSpaceOnUse">
+            <path d="M22 0H0V22" fill="none" stroke="#1a2d42" />
           </pattern>
         </defs>
-        <rect width="350" height="272" fill="#0c1828" />
-        <rect width="350" height="272" fill="url(#warehouse-grid)" />
-        {run.racks.map(([, x, y, hx, hy]) => (
-          <rect
-            x={px(+x - Number(hx))}
-            y={py(+y + Number(hy))}
-            width={+hx * 78}
-            height={+hy * 78}
-            rx="4"
-            fill="#21364b"
-            stroke="#37536f"
-            stroke-width="1"
-          />
-        ))}
+        <rect x="0" y="0" width="484" height="476" fill="#091523" />
+        <rect x="0" y="0" width="484" height="476" fill="url(#warehouse-grid)" />
+        <g stroke="rgba(100,239,210,0.16)" stroke-width="1" stroke-dasharray="4 4">
+          <line x1={px(-2.14)} y1={py(2.3)} x2={px(-2.14)} y2={py(7.86)} />
+          <line x1={px(2.14)} y1={py(2.3)} x2={px(2.14)} y2={py(7.86)} />
+          <line x1={px(-2.14)} y1={py(-2.3)} x2={px(-2.14)} y2={py(-7.86)} />
+          <line x1={px(2.14)} y1={py(-2.3)} x2={px(2.14)} y2={py(-7.86)} />
+          <line x1={px(2.3)} y1={py(2.14)} x2={px(7.86)} y2={py(2.14)} />
+          <line x1={px(2.3)} y1={py(-2.14)} x2={px(7.86)} y2={py(-2.14)} />
+          <line x1={px(-7.86)} y1={py(2.14)} x2={px(-2.3)} y2={py(2.14)} />
+          <line x1={px(-7.86)} y1={py(-2.14)} x2={px(-2.3)} y2={py(-2.14)} />
+          <rect x={px(-9.26)} y={py(9.55)} width={18.52 * 22} height={19.1 * 22} fill="none" />
+        </g>
+        {run.racks.map(([zname, x, y, hx, hy]) => {
+          const meta = bayMeta[String(zname)];
+          return (
+            <g>
+              <rect
+                x={px(+x - Number(hx))}
+                y={py(+y + Number(hy))}
+                width={+hx * 44}
+                height={+hy * 44}
+                rx="5"
+                fill="url(#recorded-rack)"
+                stroke={meta ? "#45688a" : "#2f4a65"}
+                stroke-width="1.2"
+              />
+              {meta?.kind === "racks" && (
+                <g fill="#19324b" stroke="#3d6182" stroke-width="1">
+                  <rect x={px(+x - 1.9)} y={py(+y - 0.55)} width={3.8 * 22} height={0.82 * 22} rx="2" />
+                  <rect x={px(+x - 1.9)} y={py(+y + 1.4)} width={3.8 * 22} height={0.82 * 22} rx="2" />
+                </g>
+              )}
+              {meta?.kind === "conveyor-w" && (
+                <rect x={px(+x + 1.1)} y={py(+y + 1.7)} width={0.82 * 22} height={3.4 * 22} rx="2" fill="#1b334c" stroke="#5c7d99" stroke-width="1" />
+              )}
+              {meta?.kind === "conveyor-n" && (
+                <rect x={px(+x - 1.85)} y={py(+y + 1.92)} width={3.7 * 22} height={0.82 * 22} rx="2" fill="#1b334c" stroke="#5c7d99" stroke-width="1" />
+              )}
+              {meta?.kind === "ops" && (
+                <rect x={px(+x - 1.6)} y={py(+y + 1.85)} width={3.1 * 22} height={1.0 * 22} rx="2" fill="#173049" stroke="#3f6a8a" stroke-width="1" />
+              )}
+              {meta && (
+                <text
+                  class="bay-tag"
+                  x={px(meta.lx)}
+                  y={py(meta.ly)}
+                  text-anchor={meta.anchor}
+                  style={`fill:${meta.accent}`}
+                >
+                  {meta.label}
+                </text>
+              )}
+            </g>
+          );
+        })}
         <polyline
           points={itinerary.map(([x, y]) => [px(x), py(y)].join(",")).join(" ")}
           fill="none"
@@ -208,6 +268,7 @@ labels.aligned = t("Facing the cross aisle", "机身转入横向通道");
           .filter((r) => Number(r[3]) > 0)
           .map(([name, x, y]) => {
             const sec = Number(run.events.find((e) => e[0] === name)![1]);
+            const accent = name === "inbound" || name === "dispatch" ? "#ffaa6b" : "#64efd2";
             return (
               <a
                 class="map-stop"
@@ -217,9 +278,18 @@ labels.aligned = t("Facing the cross aisle", "机身转入横向通道");
                 aria-label={`${stations[name]} · ${sec} s`}
               >
                 <title>{stations[name]} · {sec} s</title>
-                <circle cx={px(+x)} cy={py(+y)} r="13" fill="transparent" />
-                <circle cx={px(+x)} cy={py(+y)} r="5" fill="#0d1d30" stroke="#64efd2" stroke-width="2" />
-                <text x={px(+x)} y={py(+y) + (name === "inbound" ? -11 : 18)} text-anchor="middle">
+                <circle
+                  cx={px(+x)}
+                  cy={py(+y)}
+                  r={0.55 * 22}
+                  fill={accent === "#64efd2" ? "rgba(100,239,210,0.08)" : "rgba(255,170,107,0.08)"}
+                  stroke={accent}
+                  stroke-opacity="0.48"
+                  stroke-width="1.2"
+                  stroke-dasharray="3 3"
+                />
+                <circle cx={px(+x)} cy={py(+y)} r="4.5" fill="#0d1d30" stroke={accent} stroke-width="2" />
+                <text x={px(+x)} y={py(+y) + (name === "inbound" || name === "dispatch" ? -18 : 25)} text-anchor="middle">
                   {stations[name]}
                 </text>
               </a>
@@ -228,7 +298,7 @@ labels.aligned = t("Facing the cross aisle", "机身转入横向通道");
         <circle
           data-event-location
           r="10"
-          fill="rgba(100, 239, 210, 0.18)"
+          fill="rgba(100, 239, 210, 0.20)"
           stroke="#64efd2"
           stroke-width="1.8"
           visibility="hidden"
@@ -237,7 +307,7 @@ labels.aligned = t("Facing the cross aisle", "机身转入横向通道");
         <polyline data-path fill="none" stroke="#64efd2" stroke-width="3" stroke-linecap="round" />
         <path
           data-pelvis
-          transform="translate(60 199)"
+          transform="translate(242 260)"
           d="M10 0 -6 -6 -3 0 -6 6Z"
           stroke="#0a1626"
           stroke-width="1.4"
@@ -247,6 +317,7 @@ labels.aligned = t("Facing the cross aisle", "机身转入横向通道");
       <div class="keys">
         <span>{t("Planned route", "计划航线")}</span>
         <span>{t("Measured path", "实测轨迹")}</span>
+        <b class="dwell-key">{t("0.55 m dwell", "0.55 m 停站圈")}</b>
       </div>
     </figure>
 
@@ -273,6 +344,7 @@ labels.aligned = t("Facing the cross aisle", "机身转入横向通道");
       play = root.querySelector<HTMLButtonElement>("[data-episode-play]")!,
       en = root.dataset.lang === "en";
     const screen = root.querySelector<HTMLElement>(".screen")!;
+    const channels = root.querySelectorAll<HTMLButtonElement>("[data-channel]");
     const angle = root.querySelector<HTMLSelectElement>("select[data-angle]")!;
     const model = root.querySelector("omega-model-switch")!;
     let pending: number | null = null,
@@ -295,6 +367,7 @@ labels.aligned = t("Facing the cross aisle", "机身转入横向通道");
       record = undefined;
       root.querySelector("[data-path]")!.setAttribute("points", "");
       root.querySelector("[data-event-location]")!.setAttribute("visibility", "hidden");
+      root.querySelectorAll(".instruments strong").forEach(el => el.textContent = "—");
       root.querySelector("[data-measure]")!.textContent = "";
       const departure = jump.options[0];
       jump.replaceChildren(
@@ -365,9 +438,15 @@ labels.aligned = t("Facing the cross aisle", "机身转入横向通道");
             ".mp4"
           : "/OmegaPlayground/inspection/" + (id === "a3" ? "a3" : "episode") + ".mp4";
       screen.dataset.angle = observation.dataset.viewMode = angle.value;
+      channels.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.channel === angle.value)));
       if (video.getAttribute("src") !== path) video.src = path;
     }
 
+
+    channels.forEach(button => button.onclick = () => {
+      angle.value = button.dataset.channel!;
+      angle.dispatchEvent(new Event("change", { bubbles:true }));
+    });
     angle.onchange = () => {
       if (pending === null) {
         resume = !video.paused;
@@ -423,7 +502,7 @@ labels.aligned = t("Facing the cross aisle", "机身转入横向通道");
       const heading = record.heading[frame],
         points = record.xy
           .slice(0, frame + 1)
-          .map(([x, y]) => [60 + 39 * x, 199 - 39 * y].join(","));
+          .map(([x, y]) => [242 + 22 * x, 260 - 22 * y].join(","));
       root.querySelector("[data-path]")!.setAttribute("points", points.join(" "));
       root
         .querySelector("[data-pelvis]")!
@@ -441,13 +520,16 @@ labels.aligned = t("Facing the cross aisle", "机身转入横向通道");
         record.xy[Math.min(Math.floor(Number(cue.value) * 25 + 0.00001), record.xy.length - 1)];
       const ring = root.querySelector("[data-event-location]")!;
       ring.setAttribute("visibility", Number(cue.value) > 0 ? "visible" : "hidden");
-      ring.setAttribute("cx", String(60 + 39 * checkpoint[0]));
-      ring.setAttribute("cy", String(199 - 39 * checkpoint[1]));
+      ring.setAttribute("cx", String(242 + 22 * checkpoint[0]));
+      ring.setAttribute("cy", String(260 - 22 * checkpoint[1]));
       slider.style.setProperty("--played", String((sec * 100) / Number(slider.max)) + "%");
       const target = record.route[cmd?.[3] ?? 0];
       const speed = frame
         ? Math.hypot(xy[0] - record.xy[frame - 1][0], xy[1] - record.xy[frame - 1][1]) * 25
         : 0;
+      root.querySelector("[data-heading]")!.textContent = Math.round((((heading % 360) + 540) % 360) - 180) + "°";
+      root.querySelector("[data-speed]")!.textContent = speed.toFixed(2) + " m/s";
+      root.querySelector("[data-distance]")!.textContent = Math.hypot(Number(target[1])-xy[0],Number(target[2])-xy[1]).toFixed(2)+" m";
       root.querySelector("[data-measure]")!.textContent =
         model.value.toUpperCase() +
         (en ? " pelvis heading " : " 骨盆朝向 ") +
@@ -858,16 +940,37 @@ labels.aligned = t("Facing the cross aisle", "机身转入横向通道");
   .floorplan svg {
     width: 100%;
     height: auto;
-    aspect-ratio: 350 / 272;
+    aspect-ratio: 508 / 346;
     border-radius: 8px;
     display: block;
+    border: 1px solid #1e334a;
   }
   .floorplan text {
     font: 600 11px var(--font);
     fill: #e8f3ff;
     paint-order: stroke;
-    stroke: #0c1828;
+    stroke: #091523;
     stroke-width: 3px;
+  }
+  .floorplan .bay-tag {
+    font: 650 9.5px var(--mono);
+    letter-spacing: 0.04em;
+    opacity: 0.92;
+  }
+  .dwell-key {
+    font-weight: 500;
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .dwell-key::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1.5px dashed var(--accent);
+    display: inline-block;
   }
   .keys {
     justify-content: flex-start;
@@ -929,4 +1032,20 @@ labels.aligned = t("Facing the cross aisle", "机身转入横向通道");
       gap: 8px;
     }
   }
+
+  .episode .motion-panel { background:#101c2a; padding:18px; gap:12px; }
+  .episode .engine { background:none; border:0; padding:0; }
+  .episode .engine span:first-child { font-size:18px; color:white; font-weight:600; }
+  .episode .engine strong { color:#aec3d4; font-weight:400; }
+  .episode .floorplan { background:#0b1521; border-radius:14px; padding:14px; }
+  .episode .angle-picker, .episode .readout { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .episode .angle-picker:focus-within { position:static; width:auto; height:auto; clip-path:none; }
+  .episode[data-live-open] :is(.camera-strip,[data-contact]) { display:none; }
+  .camera-strip { display:flex; gap:3px; position:absolute; z-index:4; top:16px; right:16px; padding:4px; background:#07111ee0; border:1px solid #ffffff24; border-radius:11px; }
+  .camera-strip button { font-size:12px; color:#bdd0df; padding:8px 10px; border:0; border-radius:7px; background:none; cursor:pointer; }
+  .camera-strip button[aria-pressed=true] { background:#c6f8ed; color:#0b2526; }
+  .instruments { display:grid; grid-template-columns:repeat(3,1fr); margin-top:12px; border-top:1px solid #2a3d50; padding-top:12px; }
+  .instruments div { font-size:12px; color:#b4c8da; }
+  .instruments strong { display:block; margin-top:4px; font-variant-numeric:tabular-nums; font-size:clamp(15px,1.6vw,22px); color:#f4f9ff; }
+  @media(max-width:1200px){.camera-strip { top:auto; bottom:10px; right:50%; transform:translateX(50%); white-space:nowrap; } .camera-strip button{padding:7px 5px;}}
 </style>
